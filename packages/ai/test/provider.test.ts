@@ -75,6 +75,44 @@ describe('OpenAI provider response contract', () => {
     ).resolves.toMatchObject({ companyName: 'Spare' });
     expect(models).toEqual(['busy-model', 'spare-model']);
   });
+  it('falls back to the next model after a timeout', async () => {
+    const models: string[] = [];
+    const provider = new OpenAiProvider(
+      {
+        apiKey: 'test-only',
+        model: 'slow-model',
+        baseUrl: 'https://api.openai.com/v1',
+        fallbackModels: ['spare-model'],
+      },
+      async (_url, init) => {
+        const model = (JSON.parse(String(init?.body)) as { model: string }).model;
+        models.push(model);
+        if (model === 'slow-model') throw new DOMException('Timed out', 'TimeoutError');
+        return new Response(
+          JSON.stringify({
+            choices: [
+              {
+                message: {
+                  content: JSON.stringify({ companyName: 'Spare', summary: 'S.', confidence: 0.8 }),
+                },
+              },
+            ],
+          }),
+          { status: 200 },
+        );
+      },
+    );
+    await expect(
+      analyzeBusiness(provider, {
+        domain: 'test.example',
+        title: null,
+        description: null,
+        headings: [],
+        boundedText: '',
+      }),
+    ).resolves.toMatchObject({ companyName: 'Spare' });
+    expect(models).toEqual(['slow-model', 'spare-model']);
+  });
   it('does not use the fallback model for quota or authorization failures', async () => {
     let calls = 0;
     const provider = new OpenAiProvider(

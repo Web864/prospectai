@@ -54,7 +54,8 @@ export class OpenAiProvider implements AIProvider {
       baseUrl: string;
       /**
        * Models tried, in order, only when the previous model reports a temporary server-side
-       * outage (HTTP 500/502/503/504, for example Gemini's "model is experiencing high demand").
+       * outage (HTTP 500/502/503/504, for example Gemini's "model is experiencing high demand")
+       * or does not answer within the time limit.
        * Quota, authorization and invalid-output failures are never retried.
        */
       fallbackModels?: readonly string[];
@@ -73,9 +74,11 @@ export class OpenAiProvider implements AIProvider {
       try {
         return await this.request(model, system, payload);
       } catch (error) {
+        // A busy model either answers 5xx or stops answering within the time limit; both are
+        // worth one try on the next model. Quota, auth and invalid output are not.
         const temporary =
           error instanceof AppError &&
-          error.details.reason === 'overloaded' &&
+          ['overloaded', 'timeout'].includes(String(error.details.reason)) &&
           index < models.length - 1;
         if (!temporary) throw error;
       }
@@ -114,6 +117,7 @@ export class OpenAiProvider implements AIProvider {
           error instanceof Error && ['TimeoutError', 'AbortError'].includes(error.name)
             ? 'timeout'
             : 'network',
+        model,
       });
     }
     if (!response.ok) {

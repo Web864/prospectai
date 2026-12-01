@@ -192,6 +192,12 @@ export async function processJob(
           jobId: job.id,
           error: error instanceof AppError ? error.code : 'AI_UNAVAILABLE',
           reason,
+          ...(error instanceof AppError && typeof error.details.providerStatus === 'number'
+            ? { providerStatus: error.details.providerStatus }
+            : {}),
+          ...(error instanceof AppError && typeof error.details.model === 'string'
+            ? { model: error.details.model }
+            : {}),
         });
       }
     }
