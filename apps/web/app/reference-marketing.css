@@ -31,14 +31,14 @@ body:has(.reference-page) .marketing-nav .marketing-links {
 
 body:has(.reference-page) .marketing-nav .marketing-links a,
 body:has(.reference-page) .marketing-actions > a:first-child {
-  font-size: 17px;
+  font-size: var(--pa-font-size-lg);
 }
 
 body:has(.reference-page) .nav-cta {
   min-width: 177px;
   min-height: 54px;
   border-radius: 999px;
-  font-size: 17px;
+  font-size: var(--pa-font-size-lg);
 }
 
 .reference-page {
@@ -103,7 +103,7 @@ body:has(.reference-page) .nav-cta {
   color: var(--reference-teal);
   background: rgb(225 248 241 / 86%);
   box-shadow: 0 8px 18px rgb(12 130 113 / 8%);
-  font-size: 16px;
+  font-size: var(--pa-font-size-md);
   font-weight: 800;
 }
 
@@ -111,9 +111,9 @@ body:has(.reference-page) .nav-cta {
   max-width: 835px;
   margin: 20px 0 24px;
   color: var(--reference-ink);
-  font-size: 59px;
-  line-height: 1.08;
-  letter-spacing: 0;
+  font-size: var(--pa-font-size-display);
+  line-height: var(--pa-line-height-display);
+  letter-spacing: var(--pa-letter-spacing-display);
 }
 
 .reference-heading h1 span {
@@ -127,7 +127,7 @@ body:has(.reference-page) .nav-cta {
   max-width: 900px;
   margin: 0;
   color: var(--reference-copy);
-  font-size: 21px;
+  font-size: var(--pa-font-size-xl);
   line-height: 1.55;
 }
 
@@ -264,7 +264,7 @@ body:has(.reference-page) .nav-cta {
   color: #fff;
   background: linear-gradient(90deg, #08a884, #16bd76);
   box-shadow: 0 8px 18px rgb(8 168 132 / 20%);
-  font-size: 11px;
+  font-size: var(--pa-font-size-2xs);
   font-style: normal;
   font-weight: 800;
 }
@@ -280,7 +280,7 @@ body:has(.reference-page) .nav-cta {
   border-radius: 6px;
   background: #fff;
   box-shadow: 0 4px 11px rgb(28 61 80 / 6%);
-  font-size: 11px;
+  font-size: var(--pa-font-size-2xs);
 }
 
 .signal-row > span {
@@ -403,7 +403,7 @@ body:has(.reference-page) .nav-cta {
 .reference-feature-card h2,
 .reference-plan h2 {
   margin: 18px 0 10px;
-  font-size: 28px;
+  font-size: var(--pa-font-size-3xl);
   line-height: 1.15;
 }
 
@@ -412,7 +412,7 @@ body:has(.reference-page) .nav-cta {
   max-width: 350px;
   margin: 0;
   color: var(--reference-copy);
-  font-size: 18px;
+  font-size: var(--pa-font-size-lg);
   line-height: 1.55;
 }
 
@@ -518,7 +518,7 @@ body:has(.reference-page) .nav-cta {
   color: #17475a;
   background: rgb(236 252 247 / 90%);
   box-shadow: 0 14px 34px rgb(24 101 90 / 11%);
-  font-size: 15px;
+  font-size: var(--pa-font-size-md);
   font-weight: 800;
 }
 
@@ -578,7 +578,7 @@ body:has(.reference-page) .nav-cta {
   border-radius: 999px;
   color: var(--reference-violet);
   background: #efedff;
-  font-size: 13px;
+  font-size: var(--pa-font-size-sm);
   font-weight: 800;
 }
 
@@ -757,7 +757,7 @@ body:has(.reference-page) .nav-cta {
 }
 
 .reference-faq-item summary strong {
-  font-size: 17px;
+  font-size: var(--pa-font-size-lg);
 }
 
 .reference-faq-chevron {
@@ -774,7 +774,7 @@ body:has(.reference-page) .nav-cta {
   margin: 0 86px;
   padding: 0 0 20px;
   color: var(--reference-copy);
-  font-size: 15px;
+  font-size: var(--pa-font-size-md);
   line-height: 1.65;
 }
 
@@ -824,7 +824,9 @@ body:has(.reference-page) .nav-cta {
   }
 
   .reference-heading h1 {
-    font-size: 52px;
+    font-size: var(--pa-font-size-display);
+    letter-spacing: var(--pa-letter-spacing-display);
+    line-height: var(--pa-line-height-display);
   }
 
   .reference-hero-grid {
@@ -906,12 +908,12 @@ body:has(.reference-page) .nav-cta {
 
   .reference-feature-card h2,
   .reference-plan h2 {
-    font-size: 24px;
+    font-size: var(--pa-font-size-2xl);
   }
 
   .reference-feature-card p,
   .reference-plan p {
-    font-size: 16px;
+    font-size: var(--pa-font-size-md);
   }
 
   .reference-pricing-heading,
@@ -958,11 +960,13 @@ body:has(.reference-page) .nav-cta {
 
   .reference-heading h1 {
     margin-top: 18px;
-    font-size: 40px;
+    font-size: var(--pa-font-size-display);
+    letter-spacing: var(--pa-letter-spacing-display);
+    line-height: var(--pa-line-height-display);
   }
 
   .reference-heading > p {
-    font-size: 17px;
+    font-size: var(--pa-font-size-lg);
   }
 
   .reference-visual {
@@ -1007,7 +1011,7 @@ body:has(.reference-page) .nav-cta {
   }
 
   .reference-faq-item summary strong {
-    font-size: 15px;
+    font-size: var(--pa-font-size-md);
   }
 
   .reference-faq-item > p {
@@ -1017,16 +1021,18 @@ body:has(.reference-page) .nav-cta {
 
 @media (max-width: 430px) {
   .reference-heading h1 {
-    font-size: 35px;
+    font-size: var(--pa-font-size-display);
+    letter-spacing: var(--pa-letter-spacing-display);
+    line-height: var(--pa-line-height-display);
   }
 
   .reference-heading > p {
-    font-size: 16px;
+    font-size: var(--pa-font-size-md);
   }
 
   .reference-eyebrow {
     min-height: 34px;
-    font-size: 14px;
+    font-size: var(--pa-font-size-sm);
   }
 
   .reference-feature-card,
@@ -1072,12 +1078,14 @@ body:has(.reference-page) .nav-cta {
 
 @media (max-width: 360px) {
   .reference-heading h1 {
-    font-size: 32px;
+    font-size: var(--pa-font-size-display);
+    letter-spacing: var(--pa-letter-spacing-display);
+    line-height: var(--pa-line-height-display);
   }
 
   .reference-feature-card h2,
   .reference-plan h2 {
-    font-size: 22px;
+    font-size: var(--pa-font-size-2xl);
   }
 
   .reference-faq-item summary {
@@ -1135,8 +1143,8 @@ body:has(.reference-resources) .marketing-nav .marketing-links {
 body:has(.reference-resources) .marketing-nav .marketing-links a,
 body:has(.reference-resources) .marketing-actions > a:first-child {
   color: #0e1830;
-  font-size: 17px;
-  font-weight: 650;
+  font-size: var(--pa-font-size-lg);
+  font-weight: 600;
 }
 
 body:has(.reference-resources) .nav-cta {
@@ -1148,7 +1156,7 @@ body:has(.reference-resources) .nav-cta {
   box-shadow:
     0 16px 35px rgb(5 126 109 / 19%),
     inset 0 1px 0 rgb(255 255 255 / 18%);
-  font-size: 20px;
+  font-size: var(--pa-font-size-xl);
   font-weight: 800;
 }
 
@@ -1197,7 +1205,7 @@ body:has(.reference-resources) .nav-cta {
   color: #168e7c;
   background: #e4f6f1;
   box-shadow: inset 0 0 0 1px rgb(10 132 113 / 5%);
-  font-size: 16px;
+  font-size: var(--pa-font-size-md);
   font-weight: 600;
 }
 
@@ -1205,9 +1213,9 @@ body:has(.reference-resources) .nav-cta {
   max-width: 100%;
   margin: 32px 0 15px;
   color: #0b142a;
-  font-size: clamp(46px, 4vw, 68px);
-  line-height: 1.03;
-  letter-spacing: -2.5px;
+  font-size: var(--pa-font-size-display);
+  line-height: var(--pa-line-height-display);
+  letter-spacing: var(--pa-letter-spacing-display);
   font-weight: 800;
 }
 
@@ -1222,7 +1230,7 @@ body:has(.reference-resources) .nav-cta {
 .reference-resources .reference-heading > p {
   max-width: 880px;
   color: #65738c;
-  font-size: 22px;
+  font-size: var(--pa-font-size-2xl);
   line-height: 1.5;
   letter-spacing: -0.2px;
 }
@@ -1285,7 +1293,7 @@ body:has(.reference-resources) .nav-cta {
   max-width: 390px;
   margin: 27px 0 18px;
   color: #0a1328;
-  font-size: 34px;
+  font-size: var(--pa-font-size-4xl);
   line-height: 1.08;
   letter-spacing: -1px;
   font-weight: 800;
@@ -1295,7 +1303,7 @@ body:has(.reference-resources) .nav-cta {
   max-width: 390px;
   margin: 0;
   color: #63718b;
-  font-size: 20px;
+  font-size: var(--pa-font-size-xl);
   line-height: 1.48;
   letter-spacing: -0.15px;
 }
@@ -1342,7 +1350,7 @@ body:has(.reference-resources) .nav-cta {
   body:has(.reference-resources) .nav-cta {
     min-width: 166px;
     min-height: 56px;
-    font-size: 18px;
+    font-size: var(--pa-font-size-lg);
   }
 
   .reference-resource-card {
@@ -1351,11 +1359,11 @@ body:has(.reference-resources) .nav-cta {
   }
 
   .reference-resource-card h2 {
-    font-size: 30px;
+    font-size: var(--pa-font-size-3xl);
   }
 
   .reference-resource-card p {
-    font-size: 18px;
+    font-size: var(--pa-font-size-lg);
   }
 }
 
@@ -1396,11 +1404,11 @@ body:has(.reference-resources) .nav-cta {
   }
 
   .reference-resource-card h2 {
-    font-size: 27px;
+    font-size: var(--pa-font-size-3xl);
   }
 
   .reference-resource-card p {
-    font-size: 17px;
+    font-size: var(--pa-font-size-lg);
   }
 }
 
@@ -1427,12 +1435,13 @@ body:has(.reference-resources) .nav-cta {
 
   .reference-resources .reference-heading h1 {
     margin-top: 24px;
-    font-size: 42px;
-    letter-spacing: -1.6px;
+    font-size: var(--pa-font-size-display);
+    line-height: var(--pa-line-height-display);
+    letter-spacing: var(--pa-letter-spacing-display);
   }
 
   .reference-resources .reference-heading > p {
-    font-size: 17px;
+    font-size: var(--pa-font-size-lg);
   }
 
   .reference-resource-card {
@@ -1442,7 +1451,9 @@ body:has(.reference-resources) .nav-cta {
 
 @media (max-width: 430px) {
   .reference-resources .reference-heading h1 {
-    font-size: 36px;
+    font-size: var(--pa-font-size-display);
+    letter-spacing: var(--pa-letter-spacing-display);
+    line-height: var(--pa-line-height-display);
   }
 
   .reference-resource-card {
@@ -1451,7 +1462,7 @@ body:has(.reference-resources) .nav-cta {
 
   .reference-resource-card h2 {
     max-width: calc(100% - 54px);
-    font-size: 25px;
+    font-size: var(--pa-font-size-2xl);
   }
 
   .reference-resource-arrow {
@@ -1499,7 +1510,7 @@ body:has(.reference-page) .marketing-actions > a:first-child,
 body:has(.reference-resources) .marketing-nav .marketing-links a,
 body:has(.reference-resources) .marketing-actions > a:first-child {
   color: var(--pa-color-text);
-  font-size: 17px;
+  font-size: var(--pa-font-size-lg);
   font-weight: var(--pa-font-weight-semibold);
 }
 
@@ -1509,7 +1520,7 @@ body:has(.reference-resources) .nav-cta {
   min-height: 54px;
   padding-inline: 24px;
   border-radius: var(--pa-radius-pill);
-  font-size: 17px;
+  font-size: var(--pa-font-size-lg);
 }
 
 @media (max-width: 1280px) {

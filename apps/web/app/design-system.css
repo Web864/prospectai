@@ -39,7 +39,7 @@
 :is(.home-section-heading.home-section-heading, .how-section-heading.how-section-heading) h2,
 :is(.extension-copy.extension-copy, .final-cta.final-cta, .how-final-inner.how-final-inner) h2 {
   font-family: var(--pa-font-sans);
-  font-size: var(--pa-font-size-3xl);
+  font-size: var(--pa-font-size-4xl);
   font-weight: var(--pa-font-weight-heading);
   line-height: var(--pa-line-height-heading);
   letter-spacing: 0;
@@ -61,14 +61,14 @@
 }
 
 :is(.app-header h1, .form-panel h1, .page-title) {
-  font-size: var(--pa-font-size-2xl);
+  font-size: var(--pa-font-size-3xl);
   font-weight: var(--pa-font-weight-heading);
   line-height: var(--pa-line-height-heading);
   letter-spacing: 0;
 }
 
 :is(.detail-section, .settings-section, .form-panel) > h2 {
-  font-size: var(--pa-font-size-xl);
+  font-size: var(--pa-font-size-2xl);
   font-weight: var(--pa-font-weight-heading);
   line-height: var(--pa-line-height-heading);
   letter-spacing: 0;
@@ -526,7 +526,9 @@ body .marketing-nav.marketing-nav .marketing-mobile-menu {
 
 @media (max-width: 1024px) {
   :is(.hero-copy.hero-copy, .how-copy.how-copy, .reference-heading.reference-heading) h1 {
-    font-size: 48px;
+    font-size: var(--pa-font-size-display);
+    letter-spacing: var(--pa-letter-spacing-display);
+    line-height: var(--pa-line-height-display);
   }
 }
 
@@ -585,7 +587,9 @@ body .marketing-nav.marketing-nav .marketing-mobile-menu {
   }
 
   :is(.hero-copy.hero-copy, .how-copy.how-copy, .reference-heading.reference-heading) h1 {
-    font-size: 42px;
+    font-size: var(--pa-font-size-display);
+    letter-spacing: var(--pa-letter-spacing-display);
+    line-height: var(--pa-line-height-display);
   }
 }
 
@@ -601,7 +605,7 @@ body .marketing-nav.marketing-nav .marketing-mobile-menu {
   }
 
   :is(.hero-copy.hero-copy, .how-copy.how-copy, .reference-heading.reference-heading) h1 {
-    font-size: var(--pa-font-size-display-mobile);
+    font-size: var(--pa-font-size-display);
   }
 
   :is(.hero-lede.hero-lede, .how-audience.how-audience, .reference-heading.reference-heading > p) {
@@ -610,13 +614,13 @@ body .marketing-nav.marketing-nav .marketing-mobile-menu {
 
   :is(.home-section-heading.home-section-heading, .how-section-heading.how-section-heading) h2,
   :is(.extension-copy.extension-copy, .final-cta.final-cta, .how-final-inner.how-final-inner) h2 {
-    font-size: var(--pa-font-size-2xl);
+    font-size: var(--pa-font-size-3xl);
   }
 }
 
 @media (max-width: 390px) {
   :is(.hero-copy.hero-copy, .how-copy.how-copy, .reference-heading.reference-heading) h1 {
-    font-size: var(--pa-font-size-3xl);
+    font-size: var(--pa-font-size-4xl);
   }
 }
 

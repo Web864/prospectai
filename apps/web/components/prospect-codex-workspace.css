@@ -13,14 +13,14 @@
   --danger: #d35e6f;
   background: var(--bg);
   color: var(--ink);
-  font-family: 'DM Sans', Arial, sans-serif;
+  font-family: var(--pa-font-sans);
   min-height: 100vh;
 }
 .v3-app h1,
 .v3-app h2,
 .v3-app h3,
 .v3-app .v3-stat strong {
-  font-family: Manrope, Arial, sans-serif;
+  font-family: var(--pa-font-display);
   letter-spacing: -0.045em;
 }
 .v3-app .v3-side {
@@ -70,7 +70,7 @@
   border-radius: 10px;
   padding: 12px 14px;
   text-decoration: none;
-  font-size: 13px;
+  font-size: var(--pa-font-size-sm);
   transition: background 0.15s;
 }
 .v3-app .v3-nav a:hover {
@@ -93,7 +93,7 @@
   border-radius: 12px;
   padding: 15px;
   color: #b0c7d0;
-  font-size: 12px;
+  font-size: var(--pa-font-size-xs);
   margin-top: 20px;
 }
 .v3-app .v3-sidemeta strong {
@@ -166,7 +166,7 @@
   min-width: 0;
 }
 .v3-app .v3-eyebrow {
-  font-size: 12px;
+  font-size: var(--pa-font-size-xs);
   color: #8494a1;
   margin-bottom: 11px;
 }
@@ -178,7 +178,7 @@
   margin-bottom: 30px;
 }
 .v3-app .v3-intro h1 {
-  font-size: 30px;
+  font-size: var(--pa-font-size-3xl);
   line-height: 1.2;
   margin: 0;
 }
@@ -215,7 +215,7 @@
   align-items: center;
   justify-content: space-between;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--pa-font-size-xs);
   gap: 10px;
 }
 .v3-app .v3-emblem {
@@ -228,14 +228,14 @@
   height: 34px;
 }
 .v3-app .v3-stat > strong {
-  font-size: 31px;
+  font-size: var(--pa-font-size-3xl);
   display: block;
   margin-top: 13px;
   font-weight: 800;
 }
 .v3-app .v3-stat > small {
   color: #8393a2;
-  font-size: 11px;
+  font-size: var(--pa-font-size-2xs);
 }
 .v3-app .v3-surface {
   border-radius: 16px;
@@ -291,7 +291,7 @@
     display: none;
   }
   .v3-app .v3-intro h1 {
-    font-size: 27px;
+    font-size: var(--pa-font-size-3xl);
   }
 }
 /* Keep the app's existing semantic dark theme mechanism authoritative. */
