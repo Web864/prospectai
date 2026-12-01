@@ -93,12 +93,12 @@
 
 .sa-head strong {
   color: var(--pa-color-ink);
-  font-size: 15px;
+  font-size: var(--pa-font-size-md);
 }
 
 .sa-head small {
   color: var(--pa-color-muted);
-  font-size: 12px;
+  font-size: var(--pa-font-size-xs);
 }
 
 .sa-head button {
@@ -140,7 +140,7 @@
   max-width: 88%;
   padding: 10px 13px;
   border-radius: 14px;
-  font-size: 14px;
+  font-size: var(--pa-font-size-sm);
   line-height: 1.55;
 }
 
@@ -176,7 +176,7 @@
   border: 1px solid rgb(7 150 129 / 28%);
   border-radius: 999px;
   color: var(--pa-color-primary);
-  font-size: 12px;
+  font-size: var(--pa-font-size-xs);
   font-weight: 700;
   text-decoration: none;
 }
@@ -226,7 +226,7 @@
   background: var(--pa-color-surface);
   color: var(--pa-color-ink);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--pa-font-size-sm);
   font-weight: 600;
   text-align: left;
   cursor: pointer;
@@ -254,7 +254,7 @@
   background: var(--pa-color-input, var(--pa-color-surface));
   color: var(--pa-color-text);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--pa-font-size-sm);
   resize: none;
 }
 

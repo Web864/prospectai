@@ -41,7 +41,7 @@
   border-radius: 8px;
   color: var(--pa-color-muted);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--pa-font-size-sm);
   text-decoration: none;
 }
 
@@ -56,7 +56,7 @@
   align-items: center;
   gap: 8px;
   color: var(--pa-color-muted);
-  font-size: 13px;
+  font-size: var(--pa-font-size-sm);
 }
 
 .admin-main {
@@ -77,7 +77,7 @@
 .admin-head h1 {
   margin: 0;
   color: var(--pa-color-ink);
-  font-size: 30px;
+  font-size: var(--pa-font-size-3xl);
 }
 
 .admin-head p {
@@ -103,7 +103,7 @@
   color: var(--pa-color-ink);
   font: inherit;
   font-weight: 700;
-  font-size: 14px;
+  font-size: var(--pa-font-size-sm);
   text-decoration: none;
   cursor: pointer;
 }
@@ -144,12 +144,12 @@
 .admin-stat strong {
   display: block;
   color: var(--pa-color-ink);
-  font-size: 28px;
+  font-size: var(--pa-font-size-3xl);
 }
 
 .admin-stat span {
   color: var(--pa-color-muted);
-  font-size: 13px;
+  font-size: var(--pa-font-size-sm);
 }
 
 .admin-panel {
@@ -171,14 +171,14 @@
 
 .admin-panel > header h2 {
   margin: 0;
-  font-size: 17px;
+  font-size: var(--pa-font-size-lg);
   color: var(--pa-color-ink);
 }
 
 .admin-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--pa-font-size-sm);
 }
 
 .admin-table th,
@@ -190,7 +190,7 @@
 
 .admin-table th {
   color: var(--pa-color-muted);
-  font-size: 12px;
+  font-size: var(--pa-font-size-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -221,7 +221,7 @@
   border-radius: 999px;
   background: var(--pa-color-surface-soft);
   color: var(--pa-color-muted);
-  font-size: 12px;
+  font-size: var(--pa-font-size-xs);
   font-weight: 700;
 }
 
@@ -251,7 +251,7 @@
 .admin-field {
   display: grid;
   gap: 6px;
-  font-size: 14px;
+  font-size: var(--pa-font-size-sm);
   font-weight: 700;
   color: var(--pa-color-ink);
 }
@@ -281,8 +281,8 @@
 
 .admin-field textarea.is-body {
   min-height: 460px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 14px;
+  font-family: var(--pa-font-mono);
+  font-size: var(--pa-font-size-sm);
 }
 
 .admin-field input:focus,
@@ -301,7 +301,7 @@
 .admin-alert {
   padding: 12px 14px;
   border-radius: 10px;
-  font-size: 14px;
+  font-size: var(--pa-font-size-sm);
   font-weight: 600;
 }
 
@@ -327,7 +327,7 @@
   background: transparent;
   color: var(--pa-color-muted);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--pa-font-size-sm);
   font-weight: 700;
   cursor: pointer;
 }

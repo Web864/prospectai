@@ -52,7 +52,7 @@ textarea:focus-visible {
   color: #fff;
   background: linear-gradient(135deg, var(--brand), var(--brand-dark));
   box-shadow: 0 8px 20px rgb(7 150 129 / 16%);
-  font-weight: 750;
+  font-weight: 700;
   cursor: pointer;
   transition:
     transform 160ms ease,
@@ -81,7 +81,7 @@ textarea:focus-visible {
   align-items: center;
   padding: 4px 10px;
   border-radius: var(--pa-radius-pill);
-  font-size: 12px;
+  font-size: var(--pa-font-size-xs);
   font-weight: 700;
 }
 .badge-neutral {
@@ -118,7 +118,7 @@ textarea:focus-visible {
 }
 .brand {
   color: var(--ink);
-  font-size: 20px;
+  font-size: var(--pa-font-size-xl);
   font-weight: 800;
 }
 .page {
@@ -130,9 +130,9 @@ textarea:focus-visible {
 .legal > h1 {
   margin: 14px 0 12px;
   color: var(--ink);
-  font-size: 44px;
-  line-height: 1.08;
-  letter-spacing: 0;
+  font-size: var(--pa-font-size-h1);
+  line-height: var(--pa-line-height-display);
+  letter-spacing: var(--pa-letter-spacing-display);
 }
 .hero {
   min-height: 520px;
@@ -141,13 +141,14 @@ textarea:focus-visible {
   gap: 18px;
 }
 .hero h1 {
-  font-size: 52px;
-  line-height: 1.05;
+  font-size: var(--pa-font-size-display);
+  letter-spacing: var(--pa-letter-spacing-display);
+  line-height: var(--pa-line-height-display);
   max-width: 760px;
   margin: 0;
 }
 .hero p {
-  font-size: 19px;
+  font-size: var(--pa-font-size-xl);
   line-height: 1.6;
   max-width: 680px;
   color: var(--muted);
@@ -220,7 +221,7 @@ textarea:focus-visible {
 }
 .breadcrumb {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--pa-font-size-sm);
 }
 .app-header {
   display: flex;
@@ -231,7 +232,7 @@ textarea:focus-visible {
 }
 .app-header h1 {
   margin: 0;
-  font-size: 28px;
+  font-size: var(--pa-font-size-3xl);
 }
 .app-header p {
   color: var(--muted);
@@ -256,7 +257,7 @@ textarea:focus-visible {
   color: var(--muted);
 }
 .metric strong {
-  font-size: 28px;
+  font-size: var(--pa-font-size-3xl);
 }
 .split {
   display: grid;
@@ -315,7 +316,7 @@ textarea:focus-visible {
   gap: 24px;
 }
 .analysis-hero h2 {
-  font-size: 26px;
+  font-size: var(--pa-font-size-2xl);
 }
 .scores {
   display: flex;
@@ -330,7 +331,7 @@ textarea:focus-visible {
   /* background: #f1faf8; */
 }
 .score strong {
-  font-size: 34px;
+  font-size: var(--pa-font-size-4xl);
 }
 .score span,
 .score small {
@@ -404,7 +405,7 @@ textarea:focus-visible {
 .form-panel h1 {
   margin: 0;
   color: var(--ink);
-  font-size: 32px;
+  font-size: var(--pa-font-size-3xl);
   line-height: 1.15;
 }
 .form-panel > div > p {
@@ -470,7 +471,9 @@ textarea:focus-visible {
     min-height: 440px;
   }
   .hero h1 {
-    font-size: 38px;
+    font-size: var(--pa-font-size-display);
+    letter-spacing: var(--pa-letter-spacing-display);
+    line-height: var(--pa-line-height-display);
   }
   .feature-grid,
   .plan-grid,
@@ -517,7 +520,9 @@ textarea:focus-visible {
   }
   .page > .section-title h1,
   .legal > h1 {
-    font-size: 34px;
+    font-size: var(--pa-font-size-h1);
+    letter-spacing: var(--pa-letter-spacing-display);
+    line-height: var(--pa-line-height-display);
   }
   .form-wrap {
     padding: 28px 14px;
@@ -527,7 +532,7 @@ textarea:focus-visible {
     padding: 22px;
   }
   .form-panel h1 {
-    font-size: 28px;
+    font-size: var(--pa-font-size-3xl);
   }
   .feature-grid,
   .plan-grid,
@@ -535,7 +540,9 @@ textarea:focus-visible {
     grid-template-columns: 1fr;
   }
   .hero h1 {
-    font-size: 34px;
+    font-size: var(--pa-font-size-display);
+    letter-spacing: var(--pa-letter-spacing-display);
+    line-height: var(--pa-line-height-display);
   }
   .app-header {
     align-items: center;

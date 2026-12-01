@@ -67,7 +67,7 @@
   align-self: end;
   margin-top: 4px;
   color: #111f3c;
-  font-size: 40px;
+  font-size: var(--pa-font-size-4xl);
   font-weight: 800;
   line-height: 1;
 }
@@ -84,7 +84,7 @@
 .metric-card-title {
   overflow: hidden;
   color: #31435f;
-  font-size: 13px;
+  font-size: var(--pa-font-size-sm);
   font-weight: 700;
   line-height: 1.25;
   text-overflow: ellipsis;
@@ -94,7 +94,7 @@
 .metric-card-copy small {
   overflow: hidden;
   color: #718198;
-  font-size: 11px;
+  font-size: var(--pa-font-size-2xs);
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -139,7 +139,7 @@
   position: relative;
   z-index: 1;
   color: #16243e;
-  font-size: 12px;
+  font-size: var(--pa-font-size-xs);
   font-weight: 800;
 }
 
@@ -174,7 +174,7 @@
   }
 
   .metric-card-value {
-    font-size: 38px;
+    font-size: var(--pa-font-size-4xl);
   }
 }
 
@@ -221,7 +221,7 @@
 }
 
 .analysis-stat-value {
-  font-size: 34px;
+  font-size: var(--pa-font-size-4xl);
   font-weight: 800;
   color: #111d36;
   margin-top: 8px;
@@ -246,7 +246,7 @@
 .analysis-table-head {
   background: #f8fafc;
   color: #64748b;
-  font-size: 13px;
+  font-size: var(--pa-font-size-sm);
   font-weight: 700;
 }
 
