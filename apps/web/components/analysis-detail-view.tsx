@@ -3,24 +3,40 @@
 import {
   AlertTriangle,
   Bookmark,
+  BookmarkCheck,
   Download,
+  ExternalLink,
   FileSearch,
   Globe2,
   RefreshCw,
   Sparkles,
 } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
   actionResponseSchema,
   analysisAcceptedResponseSchema,
   analysisDetailResponseSchema,
   analysisJobProgressResponseSchema,
+  leadCreatedResponseSchema,
+  pitchCreatedResponseSchema,
 } from '@prospectai/validation';
 import { Badge, Button, Score, StatePanel } from './design-system';
 import { Tabs, ToastProvider, useToast } from './interactive-controls';
 import { ResourceFeedback } from './resource-feedback';
 import { useApiResource, type ResourceState } from '../lib/use-api-resource';
 import { ApiClientError, webApiRequest } from '../lib/web-api';
+import { groupFindings, pageLabel } from '../lib/finding-groups';
+
+type AnalysisData = typeof analysisDetailResponseSchema._output.data;
+
+function formatAnalyzedAt(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(
+    date,
+  );
+}
 
 const terminalStatuses = ['completed', 'partial', 'failed', 'cancelled'] as const;
 
@@ -69,13 +85,27 @@ function AnalysisRecord({ analysisId, jobId }: { analysisId: string; jobId?: str
   const resultAnalysisId =
     progress.status === 'success' ? progress.data.data.analysisId : analysisId;
   const { state, retry } = useApiResource(
-    `/analyses/${encodeURIComponent(resultAnalysisId)}`,
+    resultAnalysisId === 'pending' ? null : `/analyses/${encodeURIComponent(resultAnalysisId)}`,
     analysisDetailResponseSchema,
   );
+  // Give the report its permanent address once the job names it, so a refresh, bookmark or shared
+  // link opens the analysis itself instead of a "pending" placeholder.
+  useEffect(() => {
+    if (resultAnalysisId === 'pending' || !window.location.pathname.endsWith('/pending')) return;
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `/app/analysis/${encodeURIComponent(resultAnalysisId)}${window.location.search}`,
+    );
+  }, [resultAnalysisId]);
   const jobStatus = progress.status === 'success' ? progress.data.data.status : undefined;
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => {
-    if (jobStatus === 'completed' || jobStatus === 'partial') retry();
+    if (jobStatus === 'completed' || jobStatus === 'partial') {
+      retry();
+      // The job is finished, so a refresh should open the stored report rather than re-poll it.
+      window.history.replaceState(window.history.state, '', window.location.pathname);
+    }
   }, [jobStatus, retry]);
   useEffect(() => {
     if (
@@ -166,10 +196,63 @@ function PitchEditor({
     </article>
   );
 }
-function AnalysisContent({ data }: { data: typeof analysisDetailResponseSchema._output.data }) {
+function AnalysisContent({ data }: { data: AnalysisData }) {
   const notify = useToast();
   const [busy, setBusy] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [pitchList, setPitchList] = useState(data.pitches);
+  const [generating, setGenerating] = useState<string | null>(null);
+  const [leadId, setLeadId] = useState<string | null>(data.leadId ?? null);
+  const [activeTab, setActiveTab] = useState('evidence');
+  const aiUnavailable = data.status === 'partial' && data.aiStatus !== 'completed';
+  async function generatePitch(opportunityId: string) {
+    if (generating) return;
+    setGenerating(opportunityId);
+    try {
+      const result = await webApiRequest('/pitches', pitchCreatedResponseSchema, {
+        method: 'POST',
+        body: JSON.stringify({ analysisId: data.id, opportunityId }),
+        // The provider may fall back to a second model after an overload, so allow for two calls.
+        timeoutMs: 75_000,
+      });
+      setPitchList((current) => [
+        { id: result.data.id, format: result.data.format, content: result.data.content },
+        ...current,
+      ]);
+      setActiveTab('pitches');
+      notify('Outreach draft created. Nothing has been sent.');
+    } catch (error) {
+      notify(
+        error instanceof ApiClientError ? error.message : 'The pitch could not be generated.',
+        'danger',
+      );
+    } finally {
+      setGenerating(null);
+    }
+  }
+  async function saveLead() {
+    if (busy || leadId) return;
+    setBusy(true);
+    try {
+      const result = await webApiRequest('/leads', leadCreatedResponseSchema, {
+        method: 'POST',
+        body: JSON.stringify({ analysisId: data.id, name: data.companyName ?? data.domain }),
+      });
+      setLeadId(result.data.id);
+      notify(result.data.message);
+    } catch (error) {
+      if (error instanceof ApiClientError && error.status === 409) {
+        setLeadId('existing');
+        notify('This website is already saved as a lead.');
+      } else
+        notify(
+          error instanceof ApiClientError ? error.message : 'The lead could not be saved.',
+          'danger',
+        );
+    } finally {
+      setBusy(false);
+    }
+  }
   async function exportPdf() {
     if (exporting) return;
     setExporting(true);
@@ -235,7 +318,11 @@ function AnalysisContent({ data }: { data: typeof analysisDetailResponseSchema._
       const result = await webApiRequest('/analyses', analysisAcceptedResponseSchema, {
         method: 'POST',
         headers: { 'Idempotency-Key': crypto.randomUUID() },
-        body: JSON.stringify({ url: `https://${data.domain}`, forceRefresh: true }),
+        // Re-run the page the user analyzed, not just the domain root.
+        body: JSON.stringify({
+          url: data.sourceUrl ?? `https://${data.domain}`,
+          forceRefresh: true,
+        }),
       });
       notify('Re-analysis queued');
       window.location.assign(
@@ -251,10 +338,17 @@ function AnalysisContent({ data }: { data: typeof analysisDetailResponseSchema._
     }
   }
 
-  const evidence = data.findings.length ? (
+  const findingGroups = groupFindings(
+    data.findings.map((finding) => ({ ...finding, sourceUrl: finding.sourceUrl ?? null })),
+  );
+  const evidence = findingGroups.length ? (
     <div className="finding-list">
-      {data.findings.map((finding) => (
-        <article className="finding" key={finding.id}>
+      <p className="finding-list-summary">
+        {findingGroups.length} distinct issue{findingGroups.length === 1 ? '' : 's'} from{' '}
+        {data.findings.length} page-level observation{data.findings.length === 1 ? '' : 's'}.
+      </p>
+      {findingGroups.map(({ key, finding, sourceUrls }) => (
+        <article className="finding" key={key}>
           <div className="finding-heading">
             <span className="finding-icon" aria-hidden="true">
               <FileSearch size={17} />
@@ -280,10 +374,23 @@ function AnalysisContent({ data }: { data: typeof analysisDetailResponseSchema._
               </div>
             )}
           </div>
-          {finding.sourceUrl && (
-            <a href={finding.sourceUrl} target="_blank" rel="noopener noreferrer">
-              Evidence source
-            </a>
+          {sourceUrls.length > 0 && (
+            <div className="finding-sources">
+              <span>
+                {sourceUrls.length === 1 ? 'Found on' : `Found on ${sourceUrls.length} pages`}
+              </span>
+              <ul>
+                {sourceUrls.map((url) => (
+                  <li key={url}>
+                    <a href={url} target="_blank" rel="noopener noreferrer" title={url}>
+                      {pageLabel(url)}
+                      <ExternalLink size={12} aria-hidden="true" />
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </article>
       ))}
@@ -316,13 +423,8 @@ function AnalysisContent({ data }: { data: typeof analysisDetailResponseSchema._
               <dd>{opportunity.pitchAngle ?? 'Not available'}</dd>
             </div>
           </dl>
-          <Button
-            disabled={busy}
-            onClick={() =>
-              void action('/pitches', { analysisId: data.id, opportunityId: opportunity.id })
-            }
-          >
-            Generate pitch
+          <Button disabled={generating !== null} onClick={() => void generatePitch(opportunity.id)}>
+            {generating === opportunity.id ? 'Generating draft...' : 'Generate pitch'}
           </Button>
         </section>
       ))}
@@ -332,9 +434,12 @@ function AnalysisContent({ data }: { data: typeof analysisDetailResponseSchema._
       ProspectAI did not find a sufficiently grounded opportunity.
     </StatePanel>
   );
-  const pitches = data.pitches.length ? (
+  const pitches = pitchList.length ? (
     <div className="detail-stack">
-      {data.pitches.map((pitch) => (
+      <p className="muted">
+        Drafts are saved here for review and editing. Nothing is sent from ProspectAI.
+      </p>
+      {pitchList.map((pitch) => (
         <PitchEditor
           key={pitch.id}
           pitch={pitch}
@@ -366,13 +471,23 @@ function AnalysisContent({ data }: { data: typeof analysisDetailResponseSchema._
           <RefreshCw size={16} aria-hidden="true" />
           {busy ? 'Working...' : 'Re-analyze'}
         </Button>
-        <Button
-          disabled={busy || data.opportunities.length === 0}
-          onClick={() => void action('/leads', { analysisId: data.id })}
-        >
-          <Bookmark size={16} aria-hidden="true" />
-          Save as lead
-        </Button>
+        {leadId ? (
+          <Link
+            className="button button-secondary"
+            href={leadId === 'existing' ? '/app/leads' : `/app/leads/${encodeURIComponent(leadId)}`}
+          >
+            <BookmarkCheck size={16} aria-hidden="true" />
+            Saved as lead
+          </Link>
+        ) : (
+          <Button
+            disabled={busy || data.opportunities.length === 0}
+            onClick={() => void saveLead()}
+          >
+            <Bookmark size={16} aria-hidden="true" />
+            Save as lead
+          </Button>
+        )}
       </div>
       {data.status === 'partial' && (
         <div className="partial-banner" role="status">
@@ -399,9 +514,22 @@ function AnalysisContent({ data }: { data: typeof analysisDetailResponseSchema._
           <div>
             <Badge tone={data.status === 'completed' ? 'positive' : 'warning'}>{data.status}</Badge>
             <h2>{data.companyName ?? data.domain}</h2>
-            <p>
-              {data.domain}
-              {data.analyzedAt ? ` | ${new Date(data.analyzedAt).toISOString()}` : ''}
+            <p className="analysis-meta">
+              {data.sourceUrl ? (
+                <a href={data.sourceUrl} target="_blank" rel="noopener noreferrer">
+                  {data.sourceUrl.replace(/^https?:\/\//, '')}
+                </a>
+              ) : (
+                data.domain
+              )}
+              {data.analyzedAt && (
+                <>
+                  {' · '}
+                  <time dateTime={data.analyzedAt}>
+                    Analyzed {formatAnalyzedAt(data.analyzedAt)}
+                  </time>
+                </>
+              )}
             </p>
             <p>{data.businessSummary ?? 'Business summary unavailable.'}</p>
             {data.coverage && (
@@ -429,8 +557,16 @@ function AnalysisContent({ data }: { data: typeof analysisDetailResponseSchema._
           </div>
         </div>
       </section>
+      {aiUnavailable && data.opportunities.length > 0 && (
+        <p className="muted analysis-ai-note">
+          Pitch drafts use the AI provider, which was unavailable during this analysis. You can
+          still try to generate one; if it fails, the message explains why.
+        </p>
+      )}
       <Tabs
         label="Analysis detail sections"
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
         items={[
           { id: 'evidence', label: 'Findings & evidence', content: evidence },
           { id: 'opportunities', label: 'Service opportunities', content: opportunities },

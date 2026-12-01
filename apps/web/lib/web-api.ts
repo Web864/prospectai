@@ -33,11 +33,11 @@ function failureKind(status: number, code?: string): ApiFailureKind {
 export async function webApiRequest<T>(
   path: string,
   schema: { parse(value: unknown): T },
-  init: RequestInit = {},
+  { timeoutMs = 20_000, ...init }: RequestInit & { timeoutMs?: number } = {},
 ): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body) headers.set('Content-Type', 'application/json');
-  const timeout = AbortSignal.timeout(20_000);
+  const timeout = AbortSignal.timeout(timeoutMs);
   const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
   let response: Response;
   try {

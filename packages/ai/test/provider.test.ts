@@ -5,7 +5,8 @@ describe('OpenAI provider response contract', () => {
   it.each([
     [429, 'quota'],
     [401, 'authorization'],
-    [503, 'provider'],
+    [503, 'overloaded'],
+    [404, 'provider'],
   ] as const)(
     'classifies HTTP %i without retrying the provider request',
     async (status, reason) => {
@@ -32,6 +33,73 @@ describe('OpenAI provider response contract', () => {
       expect(calls).toBe(1);
     },
   );
+  it('falls back to the next model only after a temporary overload', async () => {
+    const models: string[] = [];
+    const provider = new OpenAiProvider(
+      {
+        apiKey: 'test-only',
+        model: 'busy-model',
+        baseUrl: 'https://api.openai.com/v1',
+        fallbackModels: ['spare-model'],
+      },
+      async (_url, init) => {
+        const model = (JSON.parse(String(init?.body)) as { model: string }).model;
+        models.push(model);
+        if (model === 'busy-model') return new Response(null, { status: 503 });
+        return new Response(
+          JSON.stringify({
+            choices: [
+              {
+                message: {
+                  content: JSON.stringify({
+                    companyName: 'Spare',
+                    summary: 'Summary.',
+                    confidence: 0.8,
+                  }),
+                },
+              },
+            ],
+          }),
+          { status: 200 },
+        );
+      },
+    );
+    await expect(
+      analyzeBusiness(provider, {
+        domain: 'test.example',
+        title: null,
+        description: null,
+        headings: [],
+        boundedText: '',
+      }),
+    ).resolves.toMatchObject({ companyName: 'Spare' });
+    expect(models).toEqual(['busy-model', 'spare-model']);
+  });
+  it('does not use the fallback model for quota or authorization failures', async () => {
+    let calls = 0;
+    const provider = new OpenAiProvider(
+      {
+        apiKey: 'test-only',
+        model: 'primary',
+        baseUrl: 'https://api.openai.com/v1',
+        fallbackModels: ['spare-model'],
+      },
+      async () => {
+        calls++;
+        return new Response(null, { status: 429 });
+      },
+    );
+    await expect(
+      provider.analyzeBusiness({
+        domain: 'test.example',
+        title: null,
+        description: null,
+        headings: [],
+        boundedText: '',
+      }),
+    ).rejects.toMatchObject({ details: { reason: 'quota' } });
+    expect(calls).toBe(1);
+  });
   it('classifies a provider timeout as a non-fatal AI timeout', async () => {
     const provider = new OpenAiProvider(
       { apiKey: 'test-only', model: 'test-model', baseUrl: 'https://api.openai.com/v1' },

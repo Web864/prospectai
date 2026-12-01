@@ -86,3 +86,4 @@ export function createLogger(service: string): Logger {
 }
 export { auditCoverage } from './audit-coverage';
 export { auditPages, type AuditPageSummary } from './audit-pages';
+export { analysisBusinessName, inferBusinessName, storedBusinessName } from './business-name';

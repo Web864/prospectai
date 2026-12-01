@@ -4704,3 +4704,111 @@
     font-size: var(--pa-font-size-2xl);
   }
 }
+
+/* ---- Analysis report: finding cards ------------------------------------------------------
+   Title outranks the section labels (it used to be smaller than them), the three parts sit in
+   one row on wide screens instead of a 2 + 1 grid, and the pages a finding was observed on are
+   listed inside the card padding. */
+.app-shell .finding-list-summary {
+  margin: 0 0 2px;
+  color: var(--workspace-muted, #677181);
+  font-size: var(--pa-font-size-sm);
+}
+
+.app-shell .finding-heading h3 {
+  font-size: var(--pa-font-size-md);
+  font-weight: var(--pa-font-weight-semibold);
+  line-height: 1.35;
+}
+
+.app-shell .evidence-chain {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.app-shell .evidence-chain > div {
+  min-height: 0;
+  padding: 14px 18px 4px 0;
+}
+
+.app-shell .evidence-chain > div + div {
+  padding-left: 18px;
+}
+
+.app-shell .evidence-chain strong {
+  display: block;
+  color: #59677b;
+  font-size: var(--pa-font-size-xs);
+  font-weight: var(--pa-font-weight-semibold);
+  letter-spacing: var(--pa-letter-spacing-eyebrow, 0.06em);
+  text-transform: uppercase;
+}
+
+.app-shell .evidence-chain p {
+  margin: 6px 0 0;
+  font-size: var(--pa-font-size-sm);
+  line-height: 1.55;
+}
+
+.app-shell .finding-sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 10px 18px 14px;
+  border-top: 1px solid var(--workspace-soft-line);
+  font-size: var(--pa-font-size-xs);
+}
+
+.app-shell .finding-sources > span {
+  color: #59677b;
+  font-weight: var(--pa-font-weight-semibold);
+}
+
+.app-shell .finding-sources ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-shell .finding-sources a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 3px 8px;
+  border: 1px solid var(--workspace-line);
+  border-radius: 999px;
+  color: var(--workspace-navy);
+  font-weight: var(--pa-font-weight-medium);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.app-shell .finding-sources a:hover,
+.app-shell .finding-sources a:focus-visible {
+  border-color: currentColor;
+}
+
+.app-shell .analysis-meta a {
+  overflow-wrap: anywhere;
+}
+
+.app-shell .analysis-ai-note {
+  margin: 0;
+  font-size: var(--pa-font-size-sm);
+}
+
+@media (max-width: 1100px) {
+  .app-shell .evidence-chain {
+    grid-template-columns: 1fr;
+  }
+
+  .app-shell .evidence-chain > div + div {
+    padding-left: 0;
+    border-top: 1px solid var(--workspace-line);
+    border-left: 0;
+  }
+}

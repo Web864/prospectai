@@ -1,7 +1,12 @@
 import { apiError, requestId } from '@prospectai/api';
 import { prisma } from '@prospectai/database';
 import { unreadablePageText } from '@prospectai/crawler';
-import { AppError, analysisLimitations, auditCoverage } from '@prospectai/shared';
+import {
+  AppError,
+  analysisBusinessName,
+  analysisLimitations,
+  auditCoverage,
+} from '@prospectai/shared';
 import type { AnalysisJobStatus } from '@prospectai/types';
 import { requireGuestSession } from '../../../../../lib/guest-session';
 
@@ -60,7 +65,7 @@ export async function GET(
       {
         data: {
           id: analysis.id,
-          companyName: analysis.website.domain,
+          companyName: analysisBusinessName(analysis.auditSnapshot, analysis.website.domain),
           domain: analysis.website.domain,
           // The analysis-level score, so guests see the same number as the registered result
           // and the full report. The top service's own score is not the analysis score.

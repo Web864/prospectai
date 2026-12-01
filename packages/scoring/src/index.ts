@@ -157,8 +157,13 @@ export function recommendServices(
         strength: score >= 75 ? 'high' : score >= 50 ? 'medium' : 'low',
         findingIndexes: indexes,
         evidence: relevant.map((finding) => finding.evidence).slice(0, 5),
-        commercialReason: `${relevant.length} evidence-backed ${service.toLowerCase()} signal${relevant.length === 1 ? '' : 's'} may affect acquisition, trust, or conversion.`,
-        pitchAngle: `Lead with the observed ${relevant[0]?.title.toLowerCase() ?? 'website signal'} and offer a scoped ${service.toLowerCase()} improvement.`,
+        commercialReason: `${relevant.length} evidence-backed ${service} issue${relevant.length === 1 ? '' : 's'} (${relevant
+          .slice(0, 3)
+          .map((finding) => finding.title)
+          .join('; ')}) may affect acquisition, trust, or conversion.`,
+        pitchAngle: relevant[0]
+          ? `Lead with the observed issue "${relevant[0].title}" and offer a scoped ${service} improvement.`
+          : `Lead with the observed website evidence and offer a scoped ${service} improvement.`,
         confidence,
         score,
       } satisfies ServiceOpportunity;

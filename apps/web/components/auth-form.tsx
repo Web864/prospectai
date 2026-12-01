@@ -66,7 +66,10 @@ export function AuthForm({
       });
       setState({ status: 'success', message: response.data.message });
       const destination =
-        returnTo?.startsWith('/extension/connect?request=') || returnTo === '/admin'
+        returnTo?.startsWith('/extension/connect?request=') ||
+        returnTo === '/admin' ||
+        // Workspace pages only, so a crafted link cannot send a fresh session anywhere else.
+        (returnTo !== undefined && /^\/app(?:\/[A-Za-z0-9/_-]*)?$/.test(returnTo))
           ? returnTo
           : response.data.next;
       if (destination?.startsWith('/')) window.location.assign(destination);

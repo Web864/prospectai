@@ -1,5 +1,6 @@
 import {
   AppError,
+  analysisBusinessName,
   analysisLimitations,
   auditCoverage,
   auditPages,
@@ -11,6 +12,8 @@ import { unreadablePageText } from '@prospectai/crawler';
 import { renderAnalysisPdf } from './analysis-pdf-render';
 
 export interface AnalysisPdfReport {
+  /** Business name derived from public evidence; equals the domain when none is supported. */
+  companyName?: string;
   domain: string;
   url: string;
   analyzedAt: Date | null;
@@ -81,6 +84,7 @@ export function persistedPdfReport(
   if (analysis.status !== 'COMPLETED' && analysis.status !== 'PARTIAL')
     throw new AppError('CONFLICT', 'A completed or partial report is required for export.', 409);
   return {
+    companyName: analysisBusinessName(analysis.auditSnapshot, analysis.website.domain),
     domain: analysis.website.domain,
     url: analysis.website.canonicalUrl,
     analyzedAt: analysis.completedAt,
