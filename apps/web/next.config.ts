@@ -18,6 +18,7 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: fileURLToPath(new URL('../../', import.meta.url)),
   // The PDF route reads its font and logo from disk; serverless bundles only include traced files.
   outputFileTracingIncludes: {
+    '/api/**/*': ['../../node_modules/.pnpm/@prisma+client@*/node_modules/.prisma/client/**'],
     '/api/v1/analyses/[analysisId]/pdf': [
       './public/assets/prospectai/fonts/NotoSans-Regular.ttf',
       './public/assets/prospectai/fonts/NotoSans-Bold.ttf',
