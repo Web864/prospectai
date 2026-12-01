@@ -43,7 +43,8 @@ export function HowItWorksPage() {
               A focused path from <span>prospect to pitch</span>
             </h1>
             <p className="how-audience how-enter how-enter-3">
-              Built for freelancers, agencies, consultants, and small sales teams.
+              How a website audit becomes client outreach, for freelancers, agencies, consultants
+              and small sales teams.
             </p>
             <div className="how-introduction how-enter how-enter-4">
               <h2>From a live website to a qualified lead</h2>

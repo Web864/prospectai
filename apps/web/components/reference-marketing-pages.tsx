@@ -17,6 +17,7 @@ import {
   UserRound,
   Users,
 } from 'lucide-react';
+import { FeatureDetails } from './feature-details';
 import { FaqHeroGraphic, FeaturesHeroGraphic, PricingHeroGraphic } from './hero-graphics';
 import { prospectFaqQuestions } from './marketing-views';
 
@@ -109,9 +110,12 @@ export function FeaturesPage() {
           <div className="reference-heading reference-enter reference-enter-1">
             <ReferenceEyebrow />
             <h1 id="features-page-title">
-              From website signals to <span>credible sales opportunities</span>
+              Website audits that find <span>sales opportunities</span>
             </h1>
-            <p>Built for freelancers, agencies, consultants, and small sales teams.</p>
+            <p>
+              Built for freelancers, agencies, consultants and small sales teams who sell web, SEO
+              and automation services.
+            </p>
           </div>
           <FeaturesHeroGraphic />
         </section>
@@ -133,6 +137,7 @@ export function FeaturesPage() {
           ))}
         </section>
       </div>
+      <FeatureDetails />
     </main>
   );
 }
