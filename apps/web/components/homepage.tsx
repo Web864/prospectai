@@ -1,355 +1,282 @@
 import Link from 'next/link';
 import {
   ArrowRight,
-  BriefcaseBusiness,
-  Building2,
-  Check,
-  Compass,
-  Search,
-  Sparkles,
-  Users,
+  Calculator,
+  Chrome,
+  ClipboardCheck,
+  FileText,
+  Globe2,
+  KanbanSquare,
+  ListChecks,
+  MessageSquareText,
+  ScanSearch,
+  ShieldCheck,
+  UserCheck,
 } from 'lucide-react';
-import './prospect-codex-home.css';
+import { HomeHeroDemo } from './home-hero-demo';
+import { analysisCategories, audiences, planAllowances } from '../lib/product-facts';
+import './site-home.css';
 
 const workflow = [
-  [
-    '01',
-    'Start with a website',
-    'Begin with a business website to understand its public positioning, services, and context.',
-  ],
-  [
-    '02',
-    'Spot meaningful signals',
-    'Review observations that could indicate real business needs—not just raw page data.',
-  ],
-  [
-    '03',
-    'Find your outreach angle',
-    'Turn relevant observations into a focused opportunity hypothesis you can validate.',
-  ],
+  {
+    icon: Globe2,
+    title: 'Analyze a website',
+    copy: 'Paste a business URL in the workspace, or run the Chrome extension on the site you are viewing.',
+  },
+  {
+    icon: ScanSearch,
+    title: 'Review the evidence',
+    copy: 'ProspectAI crawls a few key public pages and records each finding with the page and the observation behind it.',
+  },
+  {
+    icon: Calculator,
+    title: 'Prioritize the opportunity',
+    copy: 'Transparent rules turn severity and commercial relevance into an opportunity score, so you know where to start.',
+  },
+  {
+    icon: MessageSquareText,
+    title: 'Pitch and track',
+    copy: 'Draft a pitch from the findings, export a PDF report, and move the prospect through your leads pipeline.',
+  },
 ] as const;
-const audiences = [
+
+const principles = [
   {
-    title: 'Freelancers',
-    copy: 'Discover businesses that may benefit from your expertise.',
-    icon: BriefcaseBusiness,
+    icon: ClipboardCheck,
+    title: 'Evidence before opinion',
+    copy: 'Findings come from rules run against the crawled pages. Each one shows what was observed and where.',
   },
   {
-    title: 'Agencies',
-    copy: 'Build a more relevant and researched prospecting approach.',
-    icon: Building2,
+    icon: Calculator,
+    title: 'Scores you can explain',
+    copy: 'The opportunity score is calculated, not guessed by AI, so you can tell a prospect exactly why you reached out.',
   },
   {
-    title: 'Consultants',
-    copy: 'Lead with insight and a clear reason for your recommendation.',
-    icon: Compass,
+    icon: UserCheck,
+    title: 'You stay in control',
+    copy: 'AI helps interpret findings and draft a pitch. Nothing is sent for you, and every draft is yours to edit.',
   },
-  {
-    title: 'Sales teams',
-    copy: 'Give every outbound conversation more meaningful context.',
-    icon: Users,
-  },
-];
+] as const;
+
 const questions = [
   [
-    'What does ProspectAI help me do?',
-    'ProspectAI is designed to help you interpret publicly available website signals and identify potential sales opportunities. You should validate individual insights before acting.',
+    'What does ProspectAI check on a website?',
+    'It runs technical, SEO, performance, mobile, accessibility, conversion, trust and content checks on a few key public pages and stores the evidence for each finding.',
   ],
   [
-    'Who is ProspectAI for?',
-    'Freelancers, agencies, consultants and sales professionals who want stronger context for relevant prospecting.',
+    'Does a finding mean the business will buy?',
+    'No. A finding is evidence worth a closer look, not proof of a need. Open the page behind it and confirm it before you reach out.',
   ],
   [
-    'Are the opportunities guaranteed?',
-    'No. A website signal is evidence to investigate, not a guarantee that a business needs a service or is ready to buy.',
+    'Can I try it for free?',
+    'Yes. The Free plan includes a monthly allowance of website analyses, and you can upgrade from your workspace when prospecting works.',
   ],
 ] as const;
 
 export function Homepage() {
+  const plans = planAllowances();
   return (
-    <main className="codex-home" id="top">
-      <section className="ch-wrap ch-hero" aria-labelledby="home-title">
-        <div className="ch-hero-copy">
-          <div className="ch-eyebrow">
-            <span className="ch-dot" /> A MORE INTELLIGENT WAY TO PROSPECT
-          </div>
-          <h1 id="home-title">
-            Know the business.
-            <br />
-            <span>Find your angle.</span>
-            <br />
-            Win better clients.
-          </h1>
-          <p className="ch-lead">
-            Turn a business website into a clearer picture of what matters. Discover meaningful
-            signals, understand the opportunity, and reach out with a reason—not a guess.
-          </p>
-          <div className="ch-actions">
-            <Link className="ch-btn ch-primary" href="/signup">
-              Start free <ArrowRight size={17} />
-            </Link>
-            <Link className="ch-btn ch-outline" href="#how">
-              See how it works <ArrowRight size={17} />
-            </Link>
-          </div>
-          <p className="ch-smallnote">
-            Understand the business. Find the angle. Reach out with confidence.
-          </p>
-        </div>
-        <div className="ch-visual" aria-label="Illustrative ProspectAI research report">
-          <div className="ch-halo" aria-hidden="true" />
-          <div className="ch-app">
-            <div className="ch-appbar">
-              <div className="ch-circles">
-                <i />
-                <i />
-                <i />
-              </div>
-              <small>PROSPECTAI / WORKSPACE</small>
-              <small>
-                <span className="ch-dot" /> Preview mode
-              </small>
+    <main className="pa-home" id="top">
+      <section className="ph-hero" aria-labelledby="home-title">
+        <div className="ph-hero-grid" aria-hidden="true" />
+        <div className="ph-wrap ph-hero-layout">
+          <div className="ph-hero-copy">
+            <p className="ph-eyebrow">
+              <span className="ph-pulse" aria-hidden="true" /> Website audits for client prospecting
+            </p>
+            <h1 id="home-title">
+              Turn any business website into <span>a reason to reach out.</span>
+            </h1>
+            <p className="ph-lead">
+              ProspectAI audits a prospect&apos;s website, scores the sales opportunity with
+              transparent rules and drafts a pitch from the evidence. Built for freelancers,
+              agencies and consultants who sell web, SEO and automation services.
+            </p>
+            <div className="ph-actions">
+              <Link className="ph-btn ph-btn-primary" href="/signup">
+                Analyze a website free <ArrowRight size={18} aria-hidden="true" />
+              </Link>
+              <Link className="ph-btn ph-btn-ghost" href="/how-it-works">
+                See how it works
+              </Link>
             </div>
-            <div className="ch-appbody">
-              <div className="ch-apphead">
-                <div>
-                  <span className="ch-tiny">PROSPECT INTELLIGENCE / 001</span>
-                  <strong>Website overview</strong>
-                  <small>Research workspace</small>
-                </div>
-                <span className="ch-tag">● Example report</span>
-              </div>
-              <div className="ch-domain">
-                <span className="ch-domainicon">
-                  <Search size={18} />
-                </span>
-                <div>
-                  <strong>example-business.com</strong>
-                  <small>Public website analysis</small>
-                </div>
-                <em>Illustrative data</em>
-              </div>
-              <div className="ch-signalhead">
-                <span className="ch-tiny">OBSERVED SIGNALS</span>
-                <span>03 FINDINGS</span>
-              </div>
-              {[
-                ['Service offering identified', 'Discover what the business provides'],
-                ['Website positioning reviewed', 'Understand the current value proposition'],
-                ['Potential improvement area', 'Connect evidence to a useful outreach angle'],
-              ].map(([title, description]) => (
-                <div className="ch-signal" key={title}>
-                  <span className="ch-signalicon">
-                    <Check size={16} />
-                  </span>
-                  <div>
-                    <strong>{title}</strong>
-                    <small>{description}</small>
-                  </div>
-                </div>
-              ))}
-              <div className="ch-insight">
-                <strong>
-                  <Sparkles size={14} /> Opportunity hypothesis
-                </strong>
-                <p>
-                  A website signal may indicate a relevant service opportunity. Validate the
-                  evidence before outreach.
-                </p>
-              </div>
-            </div>
+            <ul className="ph-proof" aria-label="Plan highlights">
+              <li>
+                <ShieldCheck size={15} aria-hidden="true" /> {plans.free} free analyses a month
+              </li>
+              <li>
+                <ShieldCheck size={15} aria-hidden="true" /> Every finding shows its evidence
+              </li>
+              <li>
+                <ShieldCheck size={15} aria-hidden="true" /> You review every pitch
+              </li>
+            </ul>
           </div>
-          <div className="ch-float">
-            <Sparkles size={14} /> Research before outreach
-          </div>
+          <HomeHeroDemo />
         </div>
       </section>
-      <div className="ch-trust">
-        <div className="ch-wrap">
-          RESEARCH WITH PURPOSE <span>/</span> SELL WITH RELEVANCE <span>/</span> GROW WITH
-          CONFIDENCE
-        </div>
-      </div>
-      <section className="ch-wrap ch-editorial">
-        <div>
-          <span className="ch-index">01 / THE IDEA</span>
-          <h2>
-            More than a lead list.
-            <br />
-            <em>A reason to connect.</em>
-          </h2>
-        </div>
-        <div>
+
+      <section className="ph-section ph-wrap" aria-labelledby="checks-title">
+        <div className="ph-head">
+          <p className="ph-kicker">What gets checked</p>
+          <h2 id="checks-title">A website audit built for sales conversations</h2>
           <p>
-            Generic outreach starts with a name. Thoughtful outreach starts with understanding.
-            ProspectAI helps you bridge the gap between what a website reveals and where you can
-            bring real value.
+            Eight categories of checks, each chosen because it points to a service you can sell.
+            Every finding is stored with its page and evidence.
           </p>
-          <Link href="#how">
-            Explore the approach <ArrowRight size={16} />
+        </div>
+        <ul className="ph-checks">
+          {analysisCategories.map((category) => (
+            <li className="ph-check fx-card" key={category.id}>
+              <span className="ph-check-name">{category.name}</span>
+              <strong>{category.summary}</strong>
+              <span className="ph-check-example">{category.checks[0]}</span>
+            </li>
+          ))}
+        </ul>
+        <Link className="ph-textlink" href="/features">
+          See every feature and check <ArrowRight size={16} aria-hidden="true" />
+        </Link>
+      </section>
+
+      <section className="ph-band" aria-labelledby="workflow-title">
+        <div className="ph-wrap">
+          <div className="ph-head">
+            <p className="ph-kicker">How it works</p>
+            <h2 id="workflow-title">From URL to pitch in four steps</h2>
+          </div>
+          <ol className="ph-steps">
+            {workflow.map(({ icon: Icon, title, copy }, index) => (
+              <li className="ph-step fx-card" key={title}>
+                <span className="ph-step-num">0{index + 1}</span>
+                <span className="ph-step-icon" aria-hidden="true">
+                  <Icon size={20} />
+                </span>
+                <h3>{title}</h3>
+                <p>{copy}</p>
+              </li>
+            ))}
+          </ol>
+          <Link className="ph-textlink" href="/how-it-works">
+            Walk through an analysis <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>
       </section>
-      <section className="ch-wrap ch-section" id="how">
-        <div className="ch-sectionhead">
-          <p className="ch-kicker">How it works</p>
-          <h2>
-            A better conversation starts
-            <br />
-            before the first message.
-          </h2>
+
+      <section className="ph-section ph-wrap ph-split" aria-labelledby="principles-title">
+        <div className="ph-head ph-head-left">
+          <p className="ph-kicker">Why it is credible</p>
+          <h2 id="principles-title">Outreach your prospects can verify</h2>
           <p>
-            A simple approach to understanding businesses and spotting opportunities worth
-            exploring.
+            Prospects ignore guesses. They answer when you show them something true about their own
+            website. ProspectAI is built around that.
           </p>
         </div>
-        <div className="ch-three">
-          {workflow.map(([number, title, copy]) => (
-            <article className="ch-card" key={number}>
-              <span className="ch-num">{number}</span>
-              <h3>{title}</h3>
-              <p>{copy}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section className="ch-feature" id="features">
-        <div className="ch-wrap ch-featurelayout">
-          <div>
-            <p className="ch-kicker">A clearer way to prospect</p>
-            <h2>
-              Go beyond the surface.
-              <br />
-              <span>See the opportunity.</span>
-            </h2>
-            <p>
-              Prospecting should begin with understanding. Build a stronger case for every
-              conversation by connecting a signal to its business implication.
-            </p>
-            <div className="ch-featureitems">
-              {[
-                [
-                  'Evidence first',
-                  'Ground opportunities in visible information about the business.',
-                ],
-                ['Commercial interpretation', 'Connect what you notice with why it might matter.'],
-                [
-                  'Services worth selling',
-                  'Focus on relevant value instead of generic, mass-produced pitches.',
-                ],
-              ].map(([title, copy]) => (
-                <div key={title}>
-                  <span>
-                    <Check size={17} />
-                  </span>
-                  <section>
-                    <strong>{title}</strong>
-                    <p>{copy}</p>
-                  </section>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="ch-featuredemo">
-            <div className="ch-demohead">
-              <strong>Insight explorer</strong>
-              <span>● EXAMPLE</span>
-            </div>
-            {[
-              [
-                '01 / OBSERVE',
-                'What does the website tell us?',
-                'Review publicly visible positioning, content and service information.',
-              ],
-              [
-                '02 / INTERPRET',
-                'Why might it matter?',
-                'Consider how each observation could connect to a genuine business need.',
-              ],
-              [
-                '03 / ACT',
-                'Where is the opportunity?',
-                'Form a specific, testable reason to start a conversation.',
-              ],
-            ].map(([tag, title, copy]) => (
-              <div className="ch-sample" key={tag}>
-                <small>{tag}</small>
-                <strong>{title}</strong>
+        <ul className="ph-principles">
+          {principles.map(({ icon: Icon, title, copy }) => (
+            <li className="fx-card" key={title}>
+              <span className="ph-step-icon" aria-hidden="true">
+                <Icon size={20} />
+              </span>
+              <div>
+                <h3>{title}</h3>
                 <p>{copy}</p>
               </div>
-            ))}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="ph-section ph-section-tight ph-wrap" aria-labelledby="tools-title">
+        <div className="ph-tools">
+          <article className="ph-tool fx-card">
+            <Chrome size={24} aria-hidden="true" />
+            <h3 id="tools-title">Chrome extension</h3>
+            <p>
+              Analyze the business site you already have open. Signed in, results are saved to your
+              workspace.
+            </p>
+            <Link className="ph-textlink" href="/features#chrome-extension">
+              About the extension <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </article>
+          <article className="ph-tool fx-card">
+            <FileText size={24} aria-hidden="true" />
+            <h3>PDF website audit reports</h3>
+            <p>Export any analysis as a PDF to attach to outreach or bring to a discovery call.</p>
+            <Link className="ph-textlink" href="/features#reports">
+              About reports <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </article>
+          <article className="ph-tool fx-card">
+            <KanbanSquare size={24} aria-hidden="true" />
+            <h3>Leads pipeline</h3>
+            <p>Save prospects and track them from new to contacted, qualified, won or lost.</p>
+            <Link className="ph-textlink" href="/features#leads">
+              About leads <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </article>
+        </div>
+      </section>
+
+      <section className="ph-band" aria-labelledby="audience-title">
+        <div className="ph-wrap">
+          <div className="ph-head">
+            <p className="ph-kicker">Who it is for</p>
+            <h2 id="audience-title">Prospecting for people who sell services</h2>
           </div>
+          <ul className="ph-audiences">
+            {audiences.map((audience) => (
+              <li key={audience.id}>
+                <Link className="ph-audience fx-card" href={`/solutions#${audience.id}`}>
+                  <span className="ph-check-name">{audience.short}</span>
+                  <strong>{audience.keyword}</strong>
+                  <span className="ph-audience-cats">{audience.categories.join(' · ')}</span>
+                  <ArrowRight className="ph-audience-arrow" size={18} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
-      <section className="ch-wrap ch-story">
-        <div className="ch-storyhead">
-          <p className="ch-kicker">FROM OBSERVATION TO OUTREACH</p>
-          <h2>
-            Make the next step
-            <br />
-            <span>make sense.</span>
-          </h2>
+
+      <section className="ph-section ph-wrap ph-split" aria-labelledby="pricing-title">
+        <div className="ph-head ph-head-left">
+          <p className="ph-kicker">Pricing</p>
+          <h2 id="pricing-title">Start free. Upgrade when it works.</h2>
           <p>
-            Follow a clear thread from a public signal to a considered business hypothesis. Every
-            step is meant to make outreach more relevant—not more automated.
+            Plans differ by monthly website analyses. No credit card is needed for the Free plan.
           </p>
+          <Link className="ph-btn ph-btn-ghost" href="/pricing">
+            Compare plans
+          </Link>
         </div>
-        <div className="ch-storypath">
-          {[
+        <ul className="ph-plans" aria-label="Monthly analysis allowances">
+          {(
             [
-              '01 — SIGNAL',
-              'What you can observe',
-              'Review visible website details, services, and positioning.',
-            ],
-            [
-              '02 — CONTEXT',
-              'Why it might matter',
-              'Understand a plausible business implication before assuming a need.',
-            ],
-            [
-              '03 — OPPORTUNITY',
-              'What to explore next',
-              'Start with a testable hypothesis and a relevant conversation.',
-            ],
-          ].map(([tag, title, copy], i) => (
-            <article key={tag}>
-              <span>{tag}</span>
-              <h3>{title}</h3>
-              <p>{copy}</p>
-              {i < 2 && <ArrowRight className="ch-storyarrow" size={19} />}
-            </article>
+              ['Free', plans.free],
+              ['Pro', plans.pro],
+              ['Agency', plans.agency],
+            ] as const
+          ).map(([name, count]) => (
+            <li className="fx-card" key={name}>
+              <span>{name}</span>
+              <strong>{count}</strong>
+              <small>analyses / month</small>
+            </li>
           ))}
-        </div>
-        <p className="ch-disclaimer">
-          Illustrative workflow. ProspectAI insights should be reviewed and validated before
-          outreach.
-        </p>
+        </ul>
       </section>
-      <section className="ch-wrap ch-section" id="audiences">
-        <div className="ch-sectionhead">
-          <p className="ch-kicker">Built around your workflow</p>
-          <h2>Built for the way you win business.</h2>
-          <p>
-            Whether you work solo or as part of a team, better context leads to better
-            conversations.
-          </p>
+
+      <section className="ph-section ph-wrap ph-split" aria-labelledby="faq-title">
+        <div className="ph-head ph-head-left">
+          <p className="ph-kicker">Good to know</p>
+          <h2 id="faq-title">Questions, answered plainly</h2>
+          <Link className="ph-textlink" href="/faq">
+            Read the full FAQ <ArrowRight size={16} aria-hidden="true" />
+          </Link>
         </div>
-        <div className="ch-audiences">
-          {audiences.map(({ title, copy, icon: Icon }) => (
-            <article key={title}>
-              <Icon size={23} />
-              <h3>{title}</h3>
-              <p>{copy}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section className="ch-wrap ch-section ch-faq" id="faq">
-        <div className="ch-sectionhead">
-          <p className="ch-kicker">Good to know</p>
-          <h2>Questions, answered clearly.</h2>
-        </div>
-        <div>
+        <div className="ph-faq">
           {questions.map(([question, answer], index) => (
             <details key={question} open={index === 0}>
               <summary>{question}</summary>
@@ -358,12 +285,13 @@ export function Homepage() {
           ))}
         </div>
       </section>
-      <section className="ch-wrap ch-end" id="final">
-        <p className="ch-kicker">Make every conversation count</p>
-        <h2>Every good opportunity starts with understanding.</h2>
-        <p>Build a more thoughtful approach to finding your next opportunity.</p>
-        <Link className="ch-btn ch-primary" href="/signup">
-          Start exploring <ArrowRight size={17} />
+
+      <section className="ph-wrap ph-final" aria-labelledby="final-title">
+        <ListChecks size={28} aria-hidden="true" />
+        <h2 id="final-title">Your next client&apos;s website is already telling you why.</h2>
+        <p>Run your first analysis in minutes and see what it finds.</p>
+        <Link className="ph-btn ph-btn-primary" href="/signup">
+          Start free <ArrowRight size={18} aria-hidden="true" />
         </Link>
       </section>
     </main>

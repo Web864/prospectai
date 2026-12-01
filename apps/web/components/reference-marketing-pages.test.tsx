@@ -12,7 +12,7 @@ describe('dedicated marketing pages', () => {
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: 'From website signals to credible sales opportunities',
+        name: 'Website audits that find sales opportunities',
       }),
     ).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Evidence first' })).toBeTruthy();

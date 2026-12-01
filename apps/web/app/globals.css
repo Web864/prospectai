@@ -1,3 +1,20 @@
+/* Public stylesheets ask for Manrope and DM Sans by name. Map those names to the self-hosted files
+ * the workspace already ships, so public pages render in the brand typefaces instead of Arial. */
+@font-face {
+  font-family: 'Manrope';
+  src: url('/assets/prospectai/fonts/manrope-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/assets/prospectai/fonts/dm-sans-latin.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
 

@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { renderMarkdown, readingMinutes } from '../lib/markdown';
+import { socialImage } from '../lib/site-metadata';
 import { StructuredData, articleStructuredData, breadcrumbStructuredData } from './structured-data';
 import '../app/content.css';
 
@@ -130,7 +131,13 @@ export function articleMetadata(article: ArticleData, path: string, type: 'artic
       ...(type === 'article' && article.publishedAt
         ? { publishedTime: article.publishedAt.toISOString(), tags: article.tags }
         : {}),
+      images: [socialImage],
     },
-    twitter: { card: 'summary_large_image' as const, title, description },
+    twitter: {
+      card: 'summary_large_image' as const,
+      title,
+      description,
+      images: [socialImage.url],
+    },
   };
 }

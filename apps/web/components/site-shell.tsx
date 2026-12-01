@@ -19,10 +19,10 @@ function BrandLink() {
 
 // Each item is an independent, crawlable page (not an in-page anchor).
 const navigation = [
-  ['How it works', '/how-it-works'],
   ['Features', '/features'],
+  ['How it works', '/how-it-works'],
+  ['Solutions', '/solutions'],
   ['Pricing', '/pricing'],
-  ['Resources', '/resources'],
   ['Blog', '/blog'],
   ['FAQ', '/faq'],
 ] as const;
@@ -92,13 +92,14 @@ export function PublicFooter() {
             <Image src="/brand-mark.png" alt="" width={28} height={28} />
             <strong>ProspectAI</strong>
           </span>
-          <p>Real websites. Real insights. Real opportunities.</p>
+          <p>Website audits for client prospecting. Real evidence, real opportunities.</p>
           <small>© {new Date().getFullYear()} ProspectAI. All rights reserved.</small>
         </div>
         <nav aria-label="Product links">
           <strong>Product</strong>
           <Link href="/features">Features</Link>
           <Link href="/how-it-works">How it works</Link>
+          <Link href="/solutions">Solutions</Link>
           <Link href="/pricing">Pricing</Link>
         </nav>
         <nav aria-label="Resource links">

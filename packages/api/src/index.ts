@@ -16,6 +16,17 @@ function transientDatabaseCode(error: unknown) {
   return typeof code === 'string' && transientDatabaseCodes.has(code) ? code : undefined;
 }
 
+/**
+ * True when the database is not configured, unreachable at startup, or not migrated. These are
+ * deployment problems, not bugs, so callers get a clear 503 instead of a generic 500. Detected by
+ * name and code so this package does not depend on the Prisma client.
+ */
+function databaseUnavailable(error: unknown) {
+  if (!error || typeof error !== 'object') return false;
+  const { name, code } = error as { name?: unknown; code?: unknown };
+  return name === 'PrismaClientInitializationError' || code === 'P2021' || code === 'P2022';
+}
+
 export function requestId(headers: Headers) {
   return headers.get('x-request-id') ?? randomUUID();
 }
@@ -44,6 +55,19 @@ export function apiError(error: unknown, id: string): Response {
     databaseCode,
     stack: error instanceof Error ? error.stack?.split('\n').slice(0, 8).join('\n') : undefined,
   });
+  if (databaseUnavailable(error))
+    return Response.json(
+      errorEnvelope(
+        new AppError(
+          'BACKEND_UNAVAILABLE',
+          'This service is temporarily unavailable. Please try again later.',
+          503,
+          { retryable: false },
+        ),
+        id,
+      ),
+      { status: 503, headers: { 'X-Request-Id': id } },
+    );
   if (databaseCode)
     return Response.json(
       errorEnvelope(
