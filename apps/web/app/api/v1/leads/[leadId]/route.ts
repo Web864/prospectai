@@ -21,6 +21,16 @@ const statusFromDatabase = {
   ARCHIVED: 'archived',
 } as const;
 
+function activityLabel(type: string, metadata: unknown) {
+  const recipient =
+    metadata && typeof metadata === 'object' && 'recipient' in metadata
+      ? (metadata as { recipient?: unknown }).recipient
+      : undefined;
+  return type === 'report.sent' && typeof recipient === 'string'
+    ? `Report emailed to ${recipient}`
+    : type;
+}
+
 async function ownedLead(organizationId: string, leadId: string) {
   const lead = await prisma.lead.findFirst({
     where: { id: leadId, organizationId },
@@ -82,7 +92,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ lead
           })),
           activity: lead.activities.map((activity) => ({
             id: activity.id,
-            label: activity.type,
+            label: activityLabel(activity.type, activity.metadata),
             occurredAt: activity.createdAt.toISOString(),
           })),
         },

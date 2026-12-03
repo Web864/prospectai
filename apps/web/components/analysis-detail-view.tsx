@@ -7,6 +7,7 @@ import {
   FileSearch,
   Globe2,
   RefreshCw,
+  Send,
   Sparkles,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -19,6 +20,7 @@ import {
 import { Badge, Button, Score, StatePanel } from './design-system';
 import { Tabs, ToastProvider, useToast } from './interactive-controls';
 import { ResourceFeedback } from './resource-feedback';
+import { SendReportDialog } from './send-report-dialog';
 import { useApiResource, type ResourceState } from '../lib/use-api-resource';
 import { ApiClientError, webApiRequest } from '../lib/web-api';
 
@@ -170,6 +172,7 @@ function AnalysisContent({ data }: { data: typeof analysisDetailResponseSchema._
   const notify = useToast();
   const [busy, setBusy] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [sendOpen, setSendOpen] = useState(false);
   async function exportPdf() {
     if (exporting) return;
     setExporting(true);
@@ -362,6 +365,12 @@ function AnalysisContent({ data }: { data: typeof analysisDetailResponseSchema._
             {exporting ? 'Exporting...' : 'Export PDF'}
           </Button>
         )}
+        {['completed', 'partial'].includes(data.status) && (
+          <Button className="button-secondary" onClick={() => setSendOpen(true)}>
+            <Send size={16} aria-hidden="true" />
+            Send report to client
+          </Button>
+        )}
         <Button className="button-secondary" disabled={busy} onClick={() => void reanalyze()}>
           <RefreshCw size={16} aria-hidden="true" />
           {busy ? 'Working...' : 'Re-analyze'}
@@ -437,6 +446,7 @@ function AnalysisContent({ data }: { data: typeof analysisDetailResponseSchema._
           { id: 'pitches', label: 'Generated pitches', content: pitches },
         ]}
       />
+      <SendReportDialog analysisId={data.id} open={sendOpen} onOpenChange={setSendOpen} />
     </>
   );
 }

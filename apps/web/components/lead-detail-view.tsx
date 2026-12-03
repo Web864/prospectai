@@ -13,6 +13,7 @@ import {
   useToast,
 } from './interactive-controls';
 import { ResourceFeedback } from './resource-feedback';
+import { SendReportDialog } from './send-report-dialog';
 import { useApiResource } from '../lib/use-api-resource';
 import { ApiClientError, webApiRequest } from '../lib/web-api';
 
@@ -41,6 +42,7 @@ function LeadContent({
   const [notes, setNotes] = useState(data.notes ?? '');
   const [confirmation, setConfirmation] = useState<'archive' | 'delete' | null>(null);
   const [busy, setBusy] = useState(false);
+  const [sendOpen, setSendOpen] = useState(false);
   const notify = useToast();
 
   async function mutate(method: 'PATCH' | 'DELETE', body?: object) {
@@ -206,6 +208,9 @@ function LeadContent({
           </Badge>
         </div>
         <div className="detail-actions">
+          {data.latestAnalysis?.completedAt && (
+            <Button onClick={() => setSendOpen(true)}>Send report to client</Button>
+          )}
           <label>
             Status
             <select
@@ -243,6 +248,14 @@ function LeadContent({
           { id: 'activity', label: 'Pitches & activity', content: activity },
         ]}
       />
+      {data.latestAnalysis && (
+        <SendReportDialog
+          analysisId={data.latestAnalysis.id}
+          open={sendOpen}
+          onOpenChange={setSendOpen}
+          onSent={refresh}
+        />
+      )}
       <ConfirmationDialog
         open={confirmation !== null}
         onOpenChange={(open) => !open && setConfirmation(null)}

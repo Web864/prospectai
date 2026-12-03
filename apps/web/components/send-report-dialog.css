@@ -1,0 +1,174 @@
+/* Send report to client dialog. Type uses the shared scale tokens from globals.css. */
+.overlay-panel:has(.send-report) {
+  width: min(640px, 100%);
+  max-height: min(860px, calc(100vh - 40px));
+}
+
+.send-report {
+  display: grid;
+  gap: var(--pa-space-5);
+  font-size: var(--pa-font-size-sm);
+  line-height: var(--pa-line-height-ui);
+  color: var(--pa-color-text);
+}
+
+.send-report .field {
+  display: grid;
+  gap: var(--pa-space-2);
+}
+
+.send-report .field input,
+.send-report .field textarea {
+  width: 100%;
+  padding: var(--pa-space-2) var(--pa-space-3);
+  font: inherit;
+  font-size: var(--pa-font-size-md);
+  font-weight: var(--pa-font-weight-regular);
+}
+
+.send-report .field textarea {
+  min-height: 260px;
+  line-height: var(--pa-line-height-body);
+  resize: vertical;
+}
+
+.send-report-recipients {
+  display: grid;
+  gap: var(--pa-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.send-report-recipients legend {
+  margin-bottom: var(--pa-space-2);
+  padding: 0;
+  font-size: var(--pa-font-size-sm);
+  font-weight: var(--pa-font-weight-semibold);
+}
+
+.send-report-option {
+  display: flex;
+  align-items: center;
+  gap: var(--pa-space-3);
+  min-height: var(--pa-control-height);
+  padding: var(--pa-space-2) var(--pa-space-3);
+  border: 1px solid var(--pa-color-border);
+  border-radius: var(--pa-radius-md);
+  background: var(--pa-color-surface);
+  cursor: pointer;
+}
+
+.send-report-option:has(input:checked) {
+  border-color: var(--pa-color-primary);
+  box-shadow: var(--pa-focus-ring);
+}
+
+.send-report-option span {
+  display: grid;
+  gap: 2px;
+}
+
+.send-report-option strong {
+  font-weight: var(--pa-font-weight-semibold);
+}
+
+.send-report-option small,
+.send-report-hint {
+  color: var(--pa-color-muted);
+  font-size: var(--pa-font-size-xs);
+  font-weight: var(--pa-font-weight-regular);
+}
+
+.send-report-custom {
+  display: grid;
+  gap: var(--pa-space-3);
+  padding: var(--pa-space-3);
+  border-radius: var(--pa-radius-md);
+  background: var(--pa-color-surface-soft);
+}
+
+.send-report-check {
+  display: flex;
+  align-items: center;
+  gap: var(--pa-space-2);
+  font-weight: var(--pa-font-weight-medium);
+  cursor: pointer;
+}
+
+.send-report-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--pa-color-primary);
+}
+
+.send-report-confirm {
+  padding: var(--pa-space-3);
+  border: 1px solid var(--pa-color-border);
+  border-radius: var(--pa-radius-md);
+  font-weight: var(--pa-font-weight-semibold);
+}
+
+.send-report-attachment {
+  display: flex;
+  align-items: center;
+  gap: var(--pa-space-2);
+  padding: var(--pa-space-3);
+  border: 1px dashed var(--pa-color-border);
+  border-radius: var(--pa-radius-md);
+  color: var(--pa-color-muted);
+}
+
+.send-report-attachment span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--pa-color-text);
+  font-weight: var(--pa-font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.send-report-attachment a {
+  color: var(--pa-color-primary-dark);
+  font-weight: var(--pa-font-weight-semibold);
+}
+
+.send-report-notice {
+  display: flex;
+  gap: var(--pa-space-3);
+  margin: 0;
+  padding: var(--pa-space-3);
+  border: 1px solid color-mix(in srgb, var(--pa-color-warning) 45%, transparent);
+  border-radius: var(--pa-radius-md);
+  background: color-mix(in srgb, var(--pa-color-warning) 10%, var(--pa-color-surface));
+  color: var(--pa-color-text);
+}
+
+.send-report-notice svg {
+  flex: none;
+  color: var(--pa-color-warning);
+}
+
+.send-report-notice p {
+  margin: 0;
+}
+
+.send-report-error {
+  margin: 0;
+  color: var(--pa-color-danger);
+  font-weight: var(--pa-font-weight-medium);
+}
+
+.send-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--pa-space-3);
+}
+
+@media (max-width: 560px) {
+  .send-report-actions .button {
+    flex: 1 1 100%;
+  }
+}
