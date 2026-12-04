@@ -58,4 +58,20 @@ describe('bounded public-site discovery', () => {
       placeholderText: true,
     });
   });
+  it('accepts aria-label and title names on buttons and links that contain only whitespace', () => {
+    // Shape taken from a real Bootstrap site: icon-only controls whose markup holds newlines.
+    const page = result(
+      'https://public.test/',
+      `<html><body>
+        <button class="btn-close" aria-label="Close">\n\t\t\t</button>
+        <button class="navbar-toggler" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <button title="Search">  </button>
+        <a href="/cart" aria-label="Cart">\n  </a>
+        <button>\n </button>
+      </body></html>`,
+    ).page;
+    expect(page.audit).toMatchObject({ unnamedButtons: 1, emptyLinks: 0 });
+  });
 });

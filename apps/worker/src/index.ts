@@ -18,7 +18,7 @@ import {
   recommendServices,
   scoringVersion,
 } from '@prospectai/scoring';
-import { AppError, createLogger } from '@prospectai/shared';
+import { AppError, createLogger, inferBusinessName } from '@prospectai/shared';
 import { runMaintenance } from './maintenance';
 
 const logger = createLogger('analysis-worker');
@@ -148,6 +148,10 @@ export async function processJob(
               findings.reduce((total, finding) => total + finding.confidence, 0) / findings.length
             ).toFixed(2),
           );
+    let businessName = inferBusinessName(
+      site.pages.map((result) => result.page.title),
+      analysis.website.domain,
+    );
     let aiStatus = 'unavailable_not_configured';
     let partial = true;
 
@@ -161,6 +165,7 @@ export async function processJob(
           apiKey: environment.OPENAI_API_KEY,
           model: environment.OPENAI_MODEL,
           baseUrl: environment.OPENAI_BASE_URL,
+          fallbackModels: environment.AI_FALLBACK_MODELS,
         });
         const business = await analyzeBusiness(provider, {
           domain: analysis.website.domain,
@@ -173,6 +178,7 @@ export async function processJob(
             .slice(0, 120_000),
         });
         businessSummary = business.summary;
+        businessName = business.companyName.trim() || businessName;
         confidence = business.confidence;
         aiStatus = 'completed';
         partial = false;
@@ -186,6 +192,12 @@ export async function processJob(
           jobId: job.id,
           error: error instanceof AppError ? error.code : 'AI_UNAVAILABLE',
           reason,
+          ...(error instanceof AppError && typeof error.details.providerStatus === 'number'
+            ? { providerStatus: error.details.providerStatus }
+            : {}),
+          ...(error instanceof AppError && typeof error.details.model === 'string'
+            ? { model: error.details.model }
+            : {}),
         });
       }
     }
@@ -258,6 +270,7 @@ export async function processJob(
           componentScores,
           auditSnapshot: {
             version: 'website-intelligence-v1',
+            businessName,
             discovered: site.discovered,
             analyzed: site.pages.length,
             skipped: site.skipped,

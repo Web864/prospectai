@@ -21,10 +21,47 @@ describe('Phase 5 frontend flows', () => {
     const user = userEvent.setup();
     render(<AuthForm page="login" />);
     await user.type(screen.getByLabelText('Email'), 'person@example.com');
-    await user.type(screen.getByLabelText('Password'), 'long-password');
-    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.type(screen.getByLabelText('Password', { selector: 'input' }), 'long-password');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
     expect((await screen.findByRole('alert')).textContent).toContain('email or password');
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('blocks signup until the password meets the policy and both entries match', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(json({ data: { message: 'Account created.' } }, 201));
+    vi.stubGlobal('fetch', fetchMock);
+    const user = userEvent.setup();
+    render(<AuthForm page="signup" />);
+    const password = screen.getByLabelText('Password', { selector: 'input' });
+    const confirm = screen.getByLabelText('Confirm password', { selector: 'input' });
+    await user.type(screen.getByLabelText('Your name'), 'Dana Agency');
+    await user.type(screen.getByLabelText('Email address'), 'dana@example.com');
+    await user.type(password, 'weakpassword');
+    await user.type(confirm, 'weakpassword');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(password.getAttribute('aria-invalid')).toBe('true');
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await user.clear(password);
+    await user.type(password, 'Str0ng!Pass');
+    await user.clear(confirm);
+    await user.type(confirm, 'Str0ng!Pas');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(screen.getByText('Passwords don’t match.')).toBeTruthy();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await user.type(confirm, 's');
+    await user.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(password.getAttribute('type')).toBe('text');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByText('Account created.')).toBeTruthy();
+    expect(JSON.parse(fetchMock.mock.calls[0]![1].body as string)).toEqual({
+      name: 'Dana Agency',
+      email: 'dana@example.com',
+      password: 'Str0ng!Pass',
+    });
   });
 
   it('requires a reset token before accepting a new password', () => {

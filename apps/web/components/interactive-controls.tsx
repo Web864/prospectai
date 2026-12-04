@@ -243,12 +243,23 @@ export function Tabs({
   items,
   label,
   defaultTab,
+  activeTab,
+  onTabChange,
 }: {
   items: TabItem[];
   label: string;
   defaultTab?: string;
+  /** Optional controlled mode, for callers that need to open a tab after an action. */
+  activeTab?: string;
+  onTabChange?: (id: string) => void;
 }) {
-  const [active, setActive] = useState(defaultTab ?? items[0]?.id);
+  const [uncontrolled, setUncontrolled] = useState(defaultTab ?? items[0]?.id);
+  const active = activeTab ?? uncontrolled;
+  const setActive = (id: string | undefined) => {
+    if (id === undefined) return;
+    setUncontrolled(id);
+    onTabChange?.(id);
+  };
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const baseId = useId();
 

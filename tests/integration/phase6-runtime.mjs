@@ -93,7 +93,7 @@ assert(!('findings' in limited.body.data), 'Guest result exposed full findings.'
 results.guestEntitlementTransform = 'PASS';
 
 const emailA = 'phase6-a-' + randomUUID() + '@example.test';
-const passwordA = 'P6!' + randomBytes(18).toString('base64url');
+const passwordA = 'P6!a' + randomBytes(18).toString('base64url');
 const signupA = await jsonRequest('/auth/signup', {
   method: 'POST',
   body: JSON.stringify({ email: emailA, password: passwordA }),
@@ -165,7 +165,7 @@ assert(
 results.pitchProviderBoundary = 'PASS';
 
 const emailB = 'phase6-b-' + randomUUID() + '@example.test';
-const passwordB = 'P6!' + randomBytes(18).toString('base64url');
+const passwordB = 'P6!a' + randomBytes(18).toString('base64url');
 const signupB = await jsonRequest('/auth/signup', {
   method: 'POST',
   body: JSON.stringify({ email: emailB, password: passwordB }),

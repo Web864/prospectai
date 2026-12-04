@@ -40,10 +40,33 @@ import { ResourceFeedback } from './resource-feedback';
 import { useApiResource } from '../lib/use-api-resource';
 import { ApiClientError, webApiRequest } from '../lib/web-api';
 
+/**
+ * Accepts what people actually paste ("tartinebakery.com", "www.example.com/menu") and returns an
+ * absolute http(s) URL, or null when the value cannot be a public website address.
+ */
+export function normalizeWebsiteInput(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed || /\s/.test(trimmed)) return null;
+  const candidate = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const parsed = new URL(candidate);
+    if (!['http:', 'https:'].includes(parsed.protocol)) return null;
+    // A public site needs a dotted host name such as example.com.
+    if (!/^[^.]+(\.[^.]+)+$/.test(parsed.hostname) || parsed.hostname.endsWith('.')) return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
 export function ResearchView() {
   const operation = useRef(false);
   const submission = useRef<{ url: string; key: string } | null>(null);
-  const [status, setStatus] = useState<{ busy: boolean; message: string }>({
+  const [status, setStatus] = useState<{
+    busy: boolean;
+    message: string;
+    signIn?: boolean;
+  }>({
     busy: false,
     message: '',
   });
@@ -52,7 +75,17 @@ export function ResearchView() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (operation.current) return;
-    const submittedUrl = String(new FormData(event.currentTarget).get('url') ?? '');
+    const submittedUrl = normalizeWebsiteInput(
+      String(new FormData(event.currentTarget).get('url') ?? ''),
+    );
+    if (!submittedUrl) {
+      setStatus({
+        busy: false,
+        message: 'Enter a website address such as tartinebakery.com or https://example.com/page.',
+      });
+      return;
+    }
+    setUrl(submittedUrl);
     operation.current = true;
     if (submission.current?.url !== submittedUrl)
       submission.current = { url: submittedUrl, key: crypto.randomUUID() };
@@ -63,12 +96,23 @@ export function ResearchView() {
         headers: { 'Idempotency-Key': submission.current.key },
         body: JSON.stringify({ url: submittedUrl }),
       });
-      window.location.assign(`/app/analysis/pending?job=${encodeURIComponent(result.data.jobId)}`);
+      window.location.assign(
+        `/app/analysis/${encodeURIComponent(result.data.analysisId ?? 'pending')}?job=${encodeURIComponent(result.data.jobId)}`,
+      );
     } catch (error) {
-      setStatus({
-        busy: false,
-        message: error instanceof ApiClientError ? error.message : 'Analysis could not start.',
-      });
+      setStatus(
+        error instanceof ApiClientError && error.kind === 'unauthorized'
+          ? {
+              busy: false,
+              message: 'Sign in to analyze a website. Your session is missing or has expired.',
+              signIn: true,
+            }
+          : {
+              busy: false,
+              message:
+                error instanceof ApiClientError ? error.message : 'Analysis could not start.',
+            },
+      );
     } finally {
       operation.current = false;
     }
@@ -88,17 +132,22 @@ export function ResearchView() {
           <span className="v3-state">Core workflow</span>
         </div>
         <p>Enter a business website to begin your research.</p>
-        <form className="v3-research-form" onSubmit={(event) => void submit(event)}>
+        <form className="v3-research-form" noValidate onSubmit={(event) => void submit(event)}>
           <input
             className="v3-field"
             name="url"
-            type="url"
+            type="text"
             inputMode="url"
+            autoComplete="url"
+            autoCapitalize="none"
+            spellCheck={false}
             required
             value={url}
             onChange={(event) => setUrl(event.target.value)}
-            placeholder="https://example-business.com"
+            placeholder="example-business.com"
             aria-label="Company website"
+            aria-invalid={status.message && !status.busy && !status.signIn ? true : undefined}
+            aria-describedby={status.message ? 'research-feedback' : undefined}
           />
           <Button className="v3-btn" type="submit" disabled={status.busy}>
             {status.busy ? 'Starting analysis...' : 'Analyze website'}
@@ -106,8 +155,13 @@ export function ResearchView() {
           </Button>
         </form>
         {status.message && (
-          <p className="v3-research-feedback" role="alert">
-            {status.message}
+          <p className="v3-research-feedback" id="research-feedback" role="alert">
+            {status.message}{' '}
+            {status.signIn && (
+              <Link href="/login?returnTo=/app/research" className="v3-research-feedback-link">
+                Sign in
+              </Link>
+            )}
           </p>
         )}
       </V3Panel>

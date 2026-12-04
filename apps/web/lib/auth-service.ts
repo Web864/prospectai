@@ -130,13 +130,17 @@ export async function sendPasswordReset(userId: string, email: string) {
   });
 }
 
-export async function registerAccount(emailInput: string, password: string) {
+export async function registerAccount(
+  emailInput: string,
+  password: string,
+  displayName?: string | undefined,
+) {
   const email = emailInput.trim().toLowerCase();
   const passwordHash = await hashPassword(password);
   try {
     return await prisma.$transaction(async (transaction) => {
       const user = await transaction.user.create({
-        data: { email, passwordHash, profile: { create: {} } },
+        data: { email, passwordHash, profile: { create: { displayName: displayName ?? null } } },
       });
       const organization = await transaction.organization.create({
         data: {
