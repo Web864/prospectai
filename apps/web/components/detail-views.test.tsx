@@ -136,7 +136,7 @@ describe('production detail integrations', () => {
     expect(await screen.findByText('Some analysis stages did not complete')).toBeTruthy();
     expect(screen.getByText('No proof near the primary action.')).toBeTruthy();
     await user.click(screen.getByRole('tab', { name: 'Generated pitches' }));
-    expect(screen.getByRole('textbox', { name: 'email pitch' })).toHaveProperty(
+    expect(screen.getByRole('textbox', { name: 'Email draft' })).toHaveProperty(
       'value',
       'Original grounded pitch',
     );

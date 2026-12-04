@@ -1028,6 +1028,20 @@
 }
 
 @media (max-width: 520px) {
+  .app-shell .tab-list {
+    gap: var(--pa-space-2);
+    padding: 0;
+  }
+
+  /* Keep every tab visible on phones; the drafts tab was scrolled out of view. */
+  .app-shell .tab-list button {
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: normal;
+    text-align: center;
+    line-height: var(--pa-line-height-snug);
+  }
+
   .app-shell .mobile-app-bar {
     padding-inline: 12px;
   }
@@ -1119,11 +1133,14 @@
   }
 
   .app-shell .detail-toolbar {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--pa-space-2);
   }
 
-  .app-shell .detail-toolbar .button {
+  .app-shell .detail-toolbar > * {
     width: 100%;
+    min-width: 0;
   }
 }
 

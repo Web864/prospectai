@@ -30,6 +30,7 @@ import { SendReportDialog } from './send-report-dialog';
 import { useApiResource, type ResourceState } from '../lib/use-api-resource';
 import { ApiClientError, webApiRequest } from '../lib/web-api';
 import { groupFindings, pageLabel } from '../lib/finding-groups';
+import { pitchFormatLabel } from '../lib/pitch-format';
 
 type AnalysisData = typeof analysisDetailResponseSchema._output.data;
 
@@ -168,9 +169,9 @@ function PitchEditor({
   const [content, setContent] = useState(pitch.content);
   return (
     <article className="pitch">
-      <Badge>{pitch.format}</Badge>
+      <Badge>{pitchFormatLabel(pitch.format)}</Badge>
       <textarea
-        aria-label={`${pitch.format} pitch`}
+        aria-label={`${pitchFormatLabel(pitch.format)} draft`}
         rows={7}
         value={content}
         onChange={(event) => setContent(event.target.value)}
