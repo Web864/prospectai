@@ -382,7 +382,11 @@ export function extractPage(
     const node = $(element);
     const labelledBy = node.attr('aria-labelledby')?.split(/\s+/).filter(Boolean) ?? [];
     return Boolean(
-      cleanText(node.text() || node.attr('aria-label') || node.attr('title') || '') ||
+      // Each source is cleaned on its own: markup whitespace such as "\n\t" inside an icon button
+      // is a non-empty string, and `||` on the raw values would hide a valid aria-label behind it.
+      [node.text(), node.attr('aria-label'), node.attr('title')].some((value) =>
+        cleanText(value ?? ''),
+      ) ||
         labelledBy.some((id) =>
           cleanText(
             $('[id]')

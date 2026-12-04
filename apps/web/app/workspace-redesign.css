@@ -1059,7 +1059,15 @@
 }
 .app-shell.v3-app .v3-research-feedback {
   margin-top: 12px;
-  font-size: var(--pa-font-size-xs);
+  color: var(--pa-color-danger);
+  font-size: var(--pa-font-size-sm);
+  font-weight: var(--pa-font-weight-medium);
+}
+.app-shell.v3-app .v3-research-feedback-link {
+  color: inherit;
+  font-weight: var(--pa-font-weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .app-shell.v3-app .v3-research-example-grid {
   display: flex;

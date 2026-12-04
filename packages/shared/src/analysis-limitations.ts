@@ -6,6 +6,10 @@ export function analysisLimitations(status: string, aiStatus: string | null): st
     unavailable_not_configured: 'AI analysis was not configured for this run.',
     unavailable_invalid_output: 'AI output did not pass validation and was not included.',
     unavailable_authorization: 'The AI provider could not authorize this analysis.',
+    unavailable_overloaded:
+      'AI analysis was unavailable because the AI provider was temporarily overloaded. Re-analyze to try again.',
+    unavailable_network: 'AI analysis could not reach the AI provider.',
+    unavailable_provider: 'The AI provider returned an error, so AI analysis was not included.',
   };
   return [
     reasons[aiStatus ?? ''] ?? 'AI analysis was unavailable for this run.',

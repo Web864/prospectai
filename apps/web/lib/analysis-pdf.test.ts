@@ -34,8 +34,8 @@ describe('persisted analysis PDF rendering', () => {
       analyzedAt: null,
       summary: null,
       confidence: null,
-      findings: Array.from({ length: 20 }, () => ({
-        title: 'Long finding',
+      findings: Array.from({ length: 20 }, (_, index) => ({
+        title: `Long finding ${index + 1}`,
         category: 'SEO',
         description: null,
         evidence: 'Observed evidence. '.repeat(100),
@@ -43,6 +43,38 @@ describe('persisted analysis PDF rendering', () => {
       })),
     });
     expect((await PDFDocument.load(bytes)).getPageCount()).toBeGreaterThan(5);
+  });
+  it('reports a repeated per-page finding once and names the business', async () => {
+    const repeated = (path: string, title = 'Meta description is missing') => ({
+      title,
+      category: 'SEO',
+      description: null,
+      evidence: 'No meta description was extracted.',
+      sourceUrl: `https://real-prospect.test${path}`,
+    });
+    const single = await generateAnalysisPdf({
+      ...report,
+      companyName: 'Real Prospect Bakery',
+      findings: [repeated('/')],
+    });
+    const grouped = await generateAnalysisPdf({
+      ...report,
+      companyName: 'Real Prospect Bakery',
+      findings: ['/', '/about', '/menu', '/contact'].map((path) => repeated(path)),
+    });
+    const distinct = await generateAnalysisPdf({
+      ...report,
+      companyName: 'Real Prospect Bakery',
+      findings: ['/', '/about', '/menu', '/contact'].map((path, index) =>
+        repeated(path, `Distinct finding ${index}`),
+      ),
+    });
+    const document = await PDFDocument.load(grouped);
+    expect(document.getTitle()).toBe('ProspectAI - Real Prospect Bakery (real-prospect.test)');
+    // Identical findings on three more pages add one short page list, not three finding blocks.
+    expect(grouped.byteLength - single.byteLength).toBeLessThan(
+      (distinct.byteLength - single.byteLength) / 2,
+    );
   });
   it('sanitizes filenames and rejects excessive reports without silent truncation', async () => {
     expect(reportFilename('../../bad\r\n"name')).not.toMatch(/[\r\n"/\\]/);

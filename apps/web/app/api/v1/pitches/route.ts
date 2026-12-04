@@ -66,6 +66,7 @@ export async function POST(request: Request) {
       apiKey: environment.OPENAI_API_KEY,
       model: environment.OPENAI_MODEL,
       baseUrl: environment.OPENAI_BASE_URL,
+      fallbackModels: environment.AI_FALLBACK_MODELS,
     });
     const output = await generateValidatedPitch(provider, {
       business: analysis.businessSummary ?? analysis.website.domain,

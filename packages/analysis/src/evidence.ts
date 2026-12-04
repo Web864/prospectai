@@ -35,7 +35,7 @@ function finding(
       detectionType: input.confidence < 1 ? 'HEURISTIC' : 'DETERMINISTIC',
       recommendation:
         input.evidence.recommendation ??
-        `Review ${input.title.toLowerCase()} on the cited page and verify the appropriate change.`,
+        `Review the cited page for this issue ("${input.title}") and confirm the appropriate change.`,
     },
     sourceUrl: page.url,
     deterministicScore: Number(
@@ -74,8 +74,11 @@ export function analyzePageEvidence(page: ExtractedPage): DeterministicFinding[]
       confidence: 1,
       commercialRelevance: 0.75,
       title: 'Page title is missing',
-      description: 'The homepage does not provide a document title for search and browser context.',
-      evidence: evidence('No non-empty title element was extracted.'),
+      description: 'This page does not provide a document title for search and browser context.',
+      evidence: {
+        ...evidence('No non-empty title element was extracted.'),
+        recommendation: 'Add a unique, descriptive <title> that names the business and the page.',
+      },
       source: 'html',
     });
   if (!page.description)
@@ -88,7 +91,11 @@ export function analyzePageEvidence(page: ExtractedPage): DeterministicFinding[]
       title: 'Meta description is missing',
       description:
         'No description metadata was found. Search engines may instead generate a snippet from page content; this is not a proven ranking penalty.',
-      evidence: evidence('No meta description was extracted.'),
+      evidence: {
+        ...evidence('No meta description was extracted.'),
+        recommendation:
+          'Add a concise, page-specific meta description (roughly 120-160 characters) that summarizes the page.',
+      },
       source: 'html',
     });
   if (!page.headings.some((heading) => heading.length > 0))
@@ -151,7 +158,7 @@ export function analyzePageEvidence(page: ExtractedPage): DeterministicFinding[]
       commercialRelevance: 0.9,
       title: 'No clear conversion action detected',
       description:
-        'The homepage does not expose a recognizable contact, quote, demo, or start action.',
+        'This page does not expose a recognizable contact, quote, demo, or start action.',
       evidence: evidence('Recognized CTA count.', 0),
       source: 'html',
     });
@@ -163,8 +170,12 @@ export function analyzePageEvidence(page: ExtractedPage): DeterministicFinding[]
       confidence: 0.8,
       commercialRelevance: 0.85,
       title: 'Contact path is difficult to find',
-      description: 'No form, email, telephone, or contact link was detected on the homepage.',
-      evidence: evidence('Forms and recognizable contact links were absent.'),
+      description: 'No form, email, telephone, or contact link was detected on this page.',
+      evidence: {
+        ...evidence('Forms and recognizable contact links were absent.'),
+        recommendation:
+          'Add a visible contact link, phone number, or enquiry form so visitors can act from this page.',
+      },
       source: 'html',
     });
   if (Object.keys(page.openGraph).length === 0)
@@ -176,7 +187,11 @@ export function analyzePageEvidence(page: ExtractedPage): DeterministicFinding[]
       commercialRelevance: 0.45,
       title: 'Social sharing metadata is missing',
       description: 'Shared links may not present a controlled title, description, or image.',
-      evidence: evidence('No Open Graph metadata was extracted.'),
+      evidence: {
+        ...evidence('No Open Graph metadata was extracted.'),
+        recommendation:
+          'Add og:title, og:description and og:image tags for controlled link previews.',
+      },
       source: 'html',
     });
   if (page.responseTimeMs > 3_000)
@@ -187,7 +202,7 @@ export function analyzePageEvidence(page: ExtractedPage): DeterministicFinding[]
       confidence: 0.8,
       commercialRelevance: 0.7,
       title: 'Initial response is slow',
-      description: 'The homepage response exceeded the V1 server-response threshold.',
+      description: 'This page response exceeded the V1 server-response threshold.',
       evidence: evidence('Measured crawler response time in milliseconds.', page.responseTimeMs),
       source: 'response',
     });

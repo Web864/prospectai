@@ -315,7 +315,21 @@ export const analysisDetailResponseSchema = z.object({
       }),
     ),
     pitches: z.array(z.object({ id: z.string(), format: z.string(), content: z.string() })),
+    leadId: z.string().nullable().optional(),
   }),
+});
+
+export const pitchCreatedResponseSchema = z.object({
+  data: z.object({
+    id: z.string().min(1),
+    format: z.string(),
+    content: z.string(),
+    message: z.string(),
+  }),
+});
+
+export const leadCreatedResponseSchema = z.object({
+  data: z.object({ id: z.string().min(1), message: z.string() }),
 });
 
 export const usageResponseSchema = z.object({

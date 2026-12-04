@@ -4,6 +4,7 @@ import fontkit from '@pdf-lib/fontkit';
 import { PDFDocument, rgb, type PDFPage } from 'pdf-lib';
 import { AppError } from '@prospectai/shared';
 import type { AnalysisPdfReport } from './analysis-pdf';
+import { groupFindings, pageLabel } from './finding-groups';
 
 type Color = ReturnType<typeof rgb>;
 
@@ -41,11 +42,13 @@ function scoreColor(score: number): Color {
   if (score >= 40) return amber;
   return rgb(0.75, 0.1, 0.1);
 }
+// Same bands as the in-app Website Score so the report and the workspace never disagree.
 function scoreBand(score: number) {
-  if (score >= 80) return 'Strong';
-  if (score >= 60) return 'Fair';
+  if (score >= 90) return 'Excellent';
+  if (score >= 75) return 'Good';
+  if (score >= 60) return 'Needs improvement';
   if (score >= 40) return 'Weak';
-  return 'Poor';
+  return 'Significant problems';
 }
 const percent = (value: number) => `${Math.round(value * 100)}%`;
 const label = (value: string) =>
@@ -105,7 +108,12 @@ export async function renderAnalysisPdf(
   const logo = await document.embedPng(
     new Uint8Array(await readFile(join(process.cwd(), 'public/brand-mark.png'))),
   );
-  document.setTitle(`ProspectAI - ${report.domain}`);
+  const businessName = report.companyName?.trim() || report.domain;
+  document.setTitle(
+    businessName === report.domain
+      ? `ProspectAI - ${report.domain}`
+      : `ProspectAI - ${businessName} (${report.domain})`,
+  );
   document.setAuthor('ProspectAI');
   document.setSubject('Website intelligence report');
   document.setCreationDate(generatedAt);
@@ -300,7 +308,8 @@ export async function renderAnalysisPdf(
 
   // ---- Title block -------------------------------------------------------------------------
   text('Website Intelligence Report', { size: 24, after: 2, bold: true });
-  text(report.domain, { size: 16, color: teal, after: 2, bold: true });
+  text(businessName, { size: 16, color: teal, after: 2, bold: true });
+  if (businessName !== report.domain) text(report.domain, { size: 10, after: 1 });
   text(report.url, { size: 9, color: muted, after: 2 });
   text(
     `Analyzed ${formatDate(report.analyzedAt)}  |  Status: ${label(report.status)}` +
@@ -352,14 +361,16 @@ export async function renderAnalysisPdf(
     });
     page.drawRectangle({ x, y: y - 3, width: 155, height: 3, color });
     page.drawText(title, { x: x + 10, y: y - 17, size: 8.5, font, color: muted });
-    if (caption)
+    if (caption) {
+      const captionSize = width(title, 8.5) + width(caption, 8.5) > 128 ? 7 : 8.5;
       page.drawText(caption, {
-        x: x + 145 - width(caption, 8.5),
+        x: x + 145 - width(caption, captionSize),
         y: y - 17,
-        size: 8.5,
+        size: captionSize,
         font,
         color,
       });
+    }
     const shown = value === null ? 'N/A' : String(value);
     page.drawText(shown, {
       x: x + 10,
@@ -434,9 +445,10 @@ export async function renderAnalysisPdf(
     .filter((name) => bySeverity.has(name))
     .map((name) => `${bySeverity.get(name)} ${name.toLowerCase()}`)
     .join(', ');
+  const findingGroups = groupFindings(report.findings);
   text(
     report.findings.length
-      ? `${report.findings.length} findings were recorded (${severityLine}).`
+      ? `${findingGroups.length} distinct issue${findingGroups.length === 1 ? ' was' : 's were'} found, ${report.findings.length} page-level observation${report.findings.length === 1 ? '' : 's'} in total (${severityLine}).`
       : 'No findings were recorded. This does not establish that the website is free of issues.',
     { size: 9.5, after: 4 },
   );
@@ -446,15 +458,17 @@ export async function renderAnalysisPdf(
         (report.coverage.skipped ? `; ${report.coverage.skipped} were skipped.` : '.'),
       { size: 9.5, after: 6 },
     );
-  const topFindings = [...report.findings]
+  const topFindings = [...findingGroups]
     .sort(
       (a, b) =>
-        (severityRank[severityOf(b.severity)] ?? 0) - (severityRank[severityOf(a.severity)] ?? 0),
+        (severityRank[severityOf(b.finding.severity)] ?? 0) -
+          (severityRank[severityOf(a.finding.severity)] ?? 0) ||
+        b.sourceUrls.length - a.sourceUrls.length,
     )
     .slice(0, 5);
   if (topFindings.length) {
     text('Most important findings', { size: 11, color: teal, after: 3, bold: true });
-    for (const finding of topFindings) {
+    for (const { finding, sourceUrls } of topFindings) {
       ensure(20);
       const chipWidth = chip(
         severityOf(finding.severity),
@@ -462,12 +476,15 @@ export async function renderAnalysisPdf(
         LEFT,
         y,
       );
-      text(`${finding.title} (${finding.category})`, {
-        size: 9.5,
-        x: LEFT + chipWidth + 8,
-        after: 3,
-        lineHeight: 1.3,
-      });
+      text(
+        `${finding.title} (${finding.category}${sourceUrls.length > 1 ? `, ${sourceUrls.length} pages` : ''})`,
+        {
+          size: 9.5,
+          x: LEFT + chipWidth + 8,
+          after: 3,
+          lineHeight: 1.3,
+        },
+      );
     }
   }
   const topOpportunity = [...report.opportunities].sort(
@@ -576,9 +593,9 @@ export async function renderAnalysisPdf(
   const categoryOrder = [
     ...(report.componentScores?.map((component) => component.name.toLowerCase()) ?? []),
   ];
-  const groups = new Map<string, AnalysisPdfReport['findings']>();
-  for (const finding of report.findings)
-    groups.set(finding.category, [...(groups.get(finding.category) ?? []), finding]);
+  const groups = new Map<string, typeof findingGroups>();
+  for (const group of findingGroups)
+    groups.set(group.finding.category, [...(groups.get(group.finding.category) ?? []), group]);
   const orderedCategories = [...groups.keys()].sort((a, b) => {
     const rank = (name: string) => {
       const index = categoryOrder.indexOf(name.toLowerCase());
@@ -589,12 +606,13 @@ export async function renderAnalysisPdf(
   for (const category of orderedCategories) {
     const group = [...(groups.get(category) ?? [])].sort(
       (a, b) =>
-        (severityRank[severityOf(b.severity)] ?? 0) - (severityRank[severityOf(a.severity)] ?? 0),
+        (severityRank[severityOf(b.finding.severity)] ?? 0) -
+        (severityRank[severityOf(a.finding.severity)] ?? 0),
     );
     ensure(80);
     y -= 4;
     text(`${category} (${group.length})`, { size: 12, color: teal, after: 4, bold: true });
-    for (const finding of group) {
+    for (const { finding, sourceUrls } of group) {
       ensure(90);
       const chipWidth = chip(
         severityOf(finding.severity),
@@ -617,7 +635,13 @@ export async function renderAnalysisPdf(
       labelled('Evidence', finding.evidence || 'No evidence text recorded.');
       if (finding.description) labelled('What it means', finding.description);
       if (finding.recommendation) labelled('Recommendation', finding.recommendation, teal);
-      if (finding.sourceUrl) labelled('Source', finding.sourceUrl, muted);
+      if (sourceUrls.length === 1) labelled('Source', sourceUrls[0]!, muted);
+      else if (sourceUrls.length > 1)
+        labelled(
+          `Found on ${sourceUrls.length} pages`,
+          sourceUrls.map((url) => pageLabel(url)).join(', '),
+          muted,
+        );
       page.drawLine({
         start: { x: LEFT, y },
         end: { x: LEFT + WIDTH, y },
@@ -740,8 +764,11 @@ export async function renderAnalysisPdf(
     current.drawRectangle({ x: 0, y: PAGE[1] - 6, width: PAGE[0], height: 6, color: teal });
     current.drawImage(logo, { x: 50, y: 781, width: 22, height: 22 });
     current.drawText('ProspectAI', { x: 80, y: 787, size: 14, font: bold, color: teal });
-    current.drawText(clean(report.domain), {
-      x: 545 - width(clean(report.domain), 9),
+    const headerName = clean(
+      businessName === report.domain ? report.domain : `${businessName} | ${report.domain}`,
+    );
+    current.drawText(headerName, {
+      x: 545 - width(headerName, 9),
       y: 788,
       size: 9,
       font,

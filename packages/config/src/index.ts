@@ -49,6 +49,16 @@ const aiSchema = z.object({
   OPENAI_API_KEY: z.string().min(1),
   OPENAI_MODEL: z.string().min(1).default('gpt-4.1-mini'),
   OPENAI_BASE_URL: z.string().url().default('https://api.openai.com/v1'),
+  // Comma-separated models tried in order when the primary model is temporarily overloaded.
+  AI_FALLBACK_MODELS: z
+    .string()
+    .optional()
+    .transform((value) =>
+      (value ?? '')
+        .split(',')
+        .map((model) => model.trim())
+        .filter(Boolean),
+    ),
 });
 
 const emailSchema = runtimeSchema.extend({
@@ -101,6 +111,9 @@ export const loadAiEnvironment = (environment: NodeJS.ProcessEnv = process.env) 
       OPENAI_API_KEY: environment.GEMINI_API_KEY,
       OPENAI_MODEL: environment.GEMINI_MODEL || 'gemini-3.8-flash',
       OPENAI_BASE_URL: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+      // Gemini preview models regularly return 503 "high demand"; fall back to Google's stable
+      // flash alias unless the operator chose their own fallbacks.
+      AI_FALLBACK_MODELS: environment.AI_FALLBACK_MODELS ?? 'gemini-flash-latest',
     });
   }
   return aiSchema.parse(environment);

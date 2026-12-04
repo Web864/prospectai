@@ -48,11 +48,47 @@ export function buildUntrustedWebsitePrompt(input: BusinessAnalysisInput) {
 
 export class OpenAiProvider implements AIProvider {
   constructor(
-    private readonly configuration: { apiKey: string; model: string; baseUrl: string },
+    private readonly configuration: {
+      apiKey: string;
+      model: string;
+      baseUrl: string;
+      /**
+       * Models tried, in order, only when the previous model reports a temporary server-side
+       * outage (HTTP 500/502/503/504, for example Gemini's "model is experiencing high demand")
+       * or does not answer within the time limit.
+       * Quota, authorization and invalid-output failures are never retried.
+       */
+      fallbackModels?: readonly string[];
+    },
     private readonly fetcher: typeof fetch = fetch,
   ) {}
 
   private async json(system: string, payload: unknown) {
+    const models = [
+      this.configuration.model,
+      ...(this.configuration.fallbackModels ?? []).filter(
+        (model) => model && model !== this.configuration.model,
+      ),
+    ];
+    for (const [index, model] of models.entries()) {
+      try {
+        return await this.request(model, system, payload);
+      } catch (error) {
+        // A busy model either answers 5xx or stops answering within the time limit; both are
+        // worth one try on the next model. Quota, auth and invalid output are not.
+        const temporary =
+          error instanceof AppError &&
+          ['overloaded', 'timeout'].includes(String(error.details.reason)) &&
+          index < models.length - 1;
+        if (!temporary) throw error;
+      }
+    }
+    throw new AppError('AI_UNAVAILABLE', 'The configured AI provider is unavailable.', 503, {
+      reason: 'provider',
+    });
+  }
+
+  private async request(model: string, system: string, payload: unknown) {
     let response: Response;
     try {
       response = await this.fetcher(
@@ -64,7 +100,7 @@ export class OpenAiProvider implements AIProvider {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            model: this.configuration.model,
+            model,
             temperature: 0.1,
             response_format: { type: 'json_object' },
             messages: [
@@ -81,17 +117,28 @@ export class OpenAiProvider implements AIProvider {
           error instanceof Error && ['TimeoutError', 'AbortError'].includes(error.name)
             ? 'timeout'
             : 'network',
+        model,
       });
     }
     if (!response.ok) {
-      throw new AppError('AI_UNAVAILABLE', 'The configured AI provider is unavailable.', 503, {
-        reason:
-          response.status === 429
-            ? 'quota'
-            : [401, 403].includes(response.status)
-              ? 'authorization'
-              : 'provider',
+      const reason =
+        response.status === 429
+          ? 'quota'
+          : [401, 403].includes(response.status)
+            ? 'authorization'
+            : [500, 502, 503, 504].includes(response.status)
+              ? 'overloaded'
+              : 'provider';
+      const messages: Record<string, string> = {
+        quota: 'The AI provider rejected the request because its usage allowance is exhausted.',
+        authorization: 'The AI provider rejected the configured API key.',
+        overloaded: 'The AI provider is temporarily overloaded. Try again in a minute.',
+        provider: 'The configured AI provider is unavailable.',
+      };
+      throw new AppError('AI_UNAVAILABLE', messages[reason]!, 503, {
+        reason,
         providerStatus: response.status,
+        model,
       });
     }
     let body: { choices?: Array<{ message?: { content?: string } }> } | null;

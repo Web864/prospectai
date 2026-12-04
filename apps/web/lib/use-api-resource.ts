@@ -8,11 +8,16 @@ export type ResourceState<T> =
   | { status: 'success'; data: T }
   | { status: 'error'; kind: ApiFailureKind; message: string };
 
-export function useApiResource<T>(path: string, schema: { parse(value: unknown): T }) {
+/** A null path keeps the resource in its loading state without sending a request. */
+export function useApiResource<T>(path: string | null, schema: { parse(value: unknown): T }) {
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<ResourceState<T>>({ status: 'loading' });
 
   useEffect(() => {
+    if (path === null) {
+      setState({ status: 'loading' });
+      return;
+    }
     const controller = new AbortController();
     setState({ status: 'loading' });
     void webApiRequest(path, schema, { signal: controller.signal })

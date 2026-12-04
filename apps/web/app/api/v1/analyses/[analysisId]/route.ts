@@ -1,7 +1,12 @@
 import { apiError, requestId } from '@prospectai/api';
 import { prisma } from '@prospectai/database';
 import { unreadablePageText } from '@prospectai/crawler';
-import { AppError, analysisLimitations, auditCoverage } from '@prospectai/shared';
+import {
+  AppError,
+  analysisBusinessName,
+  analysisLimitations,
+  auditCoverage,
+} from '@prospectai/shared';
 import type { AnalysisJobStatus } from '@prospectai/types';
 import { requireRequestActor } from '../../../../../lib/request-actor';
 
@@ -40,7 +45,15 @@ export async function GET(
     const analysis = await prisma.websiteAnalysis.findFirst({
       where: { id: analysisId, organizationId: actor.organizationId },
       include: {
-        website: true,
+        website: {
+          include: {
+            leads: {
+              where: { organizationId: actor.organizationId },
+              select: { id: true },
+              take: 1,
+            },
+          },
+        },
         findings: { orderBy: [{ commercialRelevance: 'desc' }, { createdAt: 'asc' }] },
         opportunities: { orderBy: { opportunityScore: 'desc' } },
         pitches: { orderBy: { updatedAt: 'desc' } },
@@ -59,7 +72,7 @@ export async function GET(
           id: analysis.id,
           status: statusMap[analysis.status],
           domain: analysis.website.domain,
-          companyName: analysis.website.domain,
+          companyName: analysisBusinessName(analysis.auditSnapshot, analysis.website.domain),
           analyzedAt: analysis.completedAt?.toISOString() ?? null,
           websiteScore: analysis.websiteScore,
           opportunityScore: analysis.opportunityScore,
@@ -72,6 +85,7 @@ export async function GET(
           ],
           coverage: auditCoverage(analysis.auditSnapshot),
           sourceUrl: analysis.website.canonicalUrl,
+          leadId: analysis.website.leads[0]?.id ?? null,
           findings: analysis.findings.map((finding) => ({
             id: finding.id,
             category: finding.category,
