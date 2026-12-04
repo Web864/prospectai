@@ -127,13 +127,15 @@ export function FormPage({
   title,
   description,
   children,
+  variant,
 }: {
   title: string;
   description: string;
   children: ReactNode;
+  variant?: 'auth';
 }) {
   return (
-    <main className="form-wrap">
+    <main className={variant ? `form-wrap form-wrap-${variant}` : 'form-wrap'}>
       <div className="form-page-top">
         <BrandLink />
       </div>

@@ -15,6 +15,7 @@ import './theme.css';
 import './workspace-redesign.css';
 import './motion.css';
 import './cursor.css';
+import './auth.css';
 
 const themeBootstrap = `(() => {
   try {
