@@ -16,6 +16,7 @@ import { ResourceFeedback } from './resource-feedback';
 import { SendReportDialog } from './send-report-dialog';
 import { useApiResource } from '../lib/use-api-resource';
 import { ApiClientError, webApiRequest } from '../lib/web-api';
+import { pitchFormatLabel } from '../lib/pitch-format';
 
 const statuses: LeadStatus[] = ['new', 'contacted', 'qualified', 'won', 'lost'];
 const label = (status: LeadStatus) => status.charAt(0).toUpperCase() + status.slice(1);
@@ -167,7 +168,7 @@ function LeadContent({
         {data.pitches.length ? (
           data.pitches.map((pitch) => (
             <article className="pitch" key={pitch.id}>
-              <Badge>{pitch.format}</Badge>
+              <Badge>{pitchFormatLabel(pitch.format)}</Badge>
               <p>{pitch.content}</p>
             </article>
           ))

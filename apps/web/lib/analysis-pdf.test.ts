@@ -76,6 +76,29 @@ describe('persisted analysis PDF rendering', () => {
       (distinct.byteLength - single.byteLength) / 2,
     );
   });
+  it('does not repeat an opportunity reason that matches its summary', async () => {
+    const opportunity = (commercialReason: string) => ({
+      title: 'SEO opportunity',
+      serviceCategory: 'SEO',
+      summary: '1 evidence-backed SEO issue may affect acquisition, trust, or conversion.',
+      commercialReason,
+      pitchAngle: null,
+      opportunityScore: 80,
+      confidence: 1,
+    });
+    const same = await generateAnalysisPdf({
+      ...report,
+      opportunities: [
+        opportunity('1 evidence-backed SEO issue may affect acquisition, trust, or conversion.'),
+      ],
+    });
+    const different = await generateAnalysisPdf({
+      ...report,
+      opportunities: [opportunity('Searchers see a generated snippet instead of a chosen one.')],
+    });
+    expect(same.byteLength).toBeLessThan(different.byteLength);
+  });
+
   it('sanitizes filenames and rejects excessive reports without silent truncation', async () => {
     expect(reportFilename('../../bad\r\n"name')).not.toMatch(/[\r\n"/\\]/);
     await expect(

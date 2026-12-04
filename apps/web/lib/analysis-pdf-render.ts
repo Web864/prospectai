@@ -239,6 +239,8 @@ export async function renderAnalysisPdf(
     y -= 9;
   };
   const labelled = (name: string, value: string, color: Color = ink) => {
+    // Keep the label with at least its first lines of text so it never ends a page alone.
+    ensure(36);
     text(name.toUpperCase(), { size: 7.5, color: muted, after: 0, lineHeight: 1.3, bold: true });
     text(value, { size: 9.5, color, after: 5 });
   };
@@ -670,7 +672,8 @@ export async function renderAnalysisPdf(
     );
     y -= 20;
     if (item.summary) labelled('Summary', item.summary);
-    labelled('Why it matters commercially', item.commercialReason);
+    if (item.commercialReason.trim() !== item.summary?.trim())
+      labelled('Why it matters commercially', item.commercialReason);
     if (item.pitchAngle) labelled('Suggested approach', item.pitchAngle, teal);
     y -= 4;
   }

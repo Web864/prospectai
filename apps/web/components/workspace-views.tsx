@@ -39,6 +39,7 @@ import { Badge, Button } from './design-system';
 import { ResourceFeedback } from './resource-feedback';
 import { useApiResource } from '../lib/use-api-resource';
 import { ApiClientError, webApiRequest } from '../lib/web-api';
+import { pitchFormatLabel } from '../lib/pitch-format';
 
 /**
  * Accepts what people actually paste ("tartinebakery.com", "www.example.com/menu") and returns an
@@ -334,7 +335,7 @@ export function PitchesView() {
               {data.map((pitch) => (
                 <V3Panel key={pitch.id} padded>
                   <div className="v3-subhead">
-                    <h2>{pitch.format} pitch</h2>
+                    <h2>{pitchFormatLabel(pitch.format)}</h2>
                     <time className="v3-caption" dateTime={pitch.updatedAt}>
                       {pitch.updatedAt.slice(0, 10)}
                     </time>
