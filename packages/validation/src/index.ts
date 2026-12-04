@@ -93,6 +93,9 @@ export const analysisJobProgressResponseSchema = z.object({
     errorCode: z.string().nullable(),
     errorMessage: z.string().nullable(),
     updatedAt: z.string().datetime(),
+    // Optional so older API builds (and the extension's cached responses) still parse.
+    createdAt: z.string().datetime().optional(),
+    domain: z.string().nullable().optional(),
   }),
 });
 

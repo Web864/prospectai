@@ -5,10 +5,15 @@ import { prisma } from '@prospectai/database';
 import { AppError } from '@prospectai/shared';
 import { analysisRequestSchema } from '@prospectai/validation';
 import { organizationEntitlement } from '../../../../lib/entitlements';
+import { scheduleInlineAnalysis } from '../../../../lib/inline-analysis';
 import { enforceRateLimit } from '../../../../lib/rate-limit';
 import { requireRequestActor } from '../../../../lib/request-actor';
 
 const queue = new PostgresAnalysisJobQueue();
+
+// Hosts without a dedicated worker process the analysis inline after responding (see
+// lib/inline-analysis.ts), so the function needs room for one crawl plus the AI summary.
+export const maxDuration = 300;
 const statusMap = {
   QUEUED: 'queued',
   VALIDATING: 'validating',
@@ -45,6 +50,7 @@ export async function POST(request: Request) {
       allowance: entitlement.limit,
       periodStart: entitlement.periodStart,
     });
+    scheduleInlineAnalysis('enqueued');
     return Response.json(
       { data: { jobId: job.id, analysisId: job.analysisId, status: 'queued' } },
       { status: 202, headers: { 'Cache-Control': 'no-store', 'X-Request-Id': id } },

@@ -8,9 +8,14 @@ import {
   guestUsageFeature,
   requireGuestSession,
 } from '../../../../lib/guest-session';
+import { scheduleInlineAnalysis } from '../../../../lib/inline-analysis';
 import { enforceRateLimit } from '../../../../lib/rate-limit';
 
 const queue = new PostgresAnalysisJobQueue();
+
+// Hosts without a dedicated worker process the analysis inline after responding (see
+// lib/inline-analysis.ts), so the function needs room for one crawl plus the AI summary.
+export const maxDuration = 300;
 
 export async function POST(request: Request) {
   const id = requestId(request.headers);
@@ -32,6 +37,7 @@ export async function POST(request: Request) {
       periodStart: session.createdAt,
       feature: guestUsageFeature,
     });
+    scheduleInlineAnalysis('enqueued');
     return Response.json(
       {
         data: {

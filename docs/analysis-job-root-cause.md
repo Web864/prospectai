@@ -280,3 +280,32 @@ Chrome: BLOCKED - `BROWSER AUTOMATION UNAVAILABLE`; extension build passed, but 
 ANALYSIS STILL REQUIRES FIXES
 
 The persistence defect is fixed and live-verified. Full end-to-end completion remains blocked by external AI provider availability and Chrome popup automation, not by the PostgreSQL queue or result persistence path.
+
+## Production: jobs stuck at "Queued" on Vercel (2026-12-04)
+
+Symptom: the live analysis page showed "Queued · 0% complete · Waiting for a worker" indefinitely.
+
+Root cause: the same runtime gap as above, in production. Vercel (projects `prospectai` and
+`prospectai-ysyd`) only runs the Next.js app. `apps/worker` is a long-lived polling process and
+nothing deploys it, so jobs were committed to Postgres and never claimed. Reproduced locally by
+running the web app without a worker: the job stayed `QUEUED` with `attempt 0`.
+
+Separately, main's last two Vercel deployments failed to build: the PR #12 merge dropped the
+pitch/lead state block from `analysis-detail-view.tsx`, so production was still serving an older
+build.
+
+Fix:
+
+- The job pipeline moved from `apps/worker` into `@prospectai/analysis-runner` (`processJob` and a
+  bounded `drainAnalysisQueue`). The worker imports it unchanged.
+- `apps/web/lib/inline-analysis.ts` runs `drainAnalysisQueue` in `after()` once a job is enqueued,
+  and again from the job progress endpoint when a polled job has waited 8s past its due time. It
+  uses the same `FOR UPDATE SKIP LOCKED` claim and lease fencing, so it is safe next to a dedicated
+  worker. The routes set `maxDuration = 300`; the crawler's own budget is far below that.
+- `ANALYSIS_INLINE_WORKER=auto|true|false` (default `auto` = on when `VERCEL` is set). Set it to
+  `false` once a supervised worker is deployed, which remains the recommended setup at volume.
+
+Verified locally: with the inline runner off the job stays queued (production behavior); with it
+on, the previously stuck job and a new job were both claimed within a second and moved through
+`validating -> fetching`. They then failed with `WEBSITE_UNREACHABLE (dns_not_found)` because the
+test container has no public DNS, so a full successful crawl must be confirmed on the deployed site.
