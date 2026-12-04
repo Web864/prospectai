@@ -14,8 +14,9 @@
   "dependencies": {
     "@prospectai/ai": "workspace:*",
     "@prospectai/analysis": "workspace:*",
-    "@prospectai/crawler": "workspace:*",
+    "@prospectai/analysis-runner": "workspace:*",
     "@prospectai/config": "workspace:*",
+    "@prospectai/crawler": "workspace:*",
     "@prospectai/database": "workspace:*",
     "@prospectai/scoring": "workspace:*",
     "@prospectai/shared": "workspace:*"

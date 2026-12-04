@@ -165,7 +165,66 @@ describe('production detail integrations', () => {
       ),
     );
     render(<AnalysisDetailView analysisId="analysis-1" jobId="job-1" />);
-    expect(await screen.findByText('Analysis failed')).toBeTruthy();
-    expect(screen.getByText('Website blocked analysis.')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: /couldn.t analyze/i })).toBeTruthy();
+    expect(screen.getByText(/Website blocked analysis\./)).toBeTruthy();
+    expect(screen.getByText(/Failed after 3 of 3 attempts/i)).toBeTruthy();
+    expect(screen.queryByText(/Website score/)).toBeNull();
+  });
+
+  it('shows staged progress while a job runs', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockImplementation(async (input: string) =>
+          String(input).includes('/analysis-jobs/')
+            ? json({ data: progressJob({ status: 'extracting', progress: 40, attempt: 1 }) })
+            : json({ error: { code: 'NOT_FOUND', message: 'Not found' } }, 404),
+        ),
+    );
+    render(<AnalysisDetailView analysisId="analysis-1" jobId="job-1" />);
+    expect(await screen.findByRole('heading', { name: /Analyzing example\.com/ })).toBeTruthy();
+    const bar = screen.getByRole('progressbar', { name: 'Analysis progress' });
+    expect(bar.getAttribute('aria-valuenow')).toBe('40');
+    expect(bar.getAttribute('aria-valuetext')).toContain('Extract evidence');
+    expect(screen.getByText(/Fetch pages/).textContent).toContain('(done)');
+    expect(screen.getByText(/Extract evidence/).textContent).toContain('(in progress)');
+  });
+
+  it('explains a queued job that no runner has picked up', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(async (input: string) =>
+        String(input).includes('/analysis-jobs/')
+          ? json({
+              data: progressJob({ createdAt: new Date(Date.now() - 90_000).toISOString() }),
+            })
+          : json({ error: { code: 'NOT_FOUND', message: 'Not found' } }, 404),
+      ),
+    );
+    render(<AnalysisDetailView analysisId="analysis-1" jobId="job-1" />);
+    expect(await screen.findByText(/No runner has started this analysis/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Check again/ })).toBeTruthy();
   });
 });
+
+function progressJob(overrides: Record<string, unknown>) {
+  const now = new Date().toISOString();
+  return {
+    id: 'job-1',
+    analysisId: 'analysis-1',
+    status: 'queued',
+    progress: 0,
+    attempt: 0,
+    maxAttempts: 3,
+    nextAttemptAt: now,
+    startedAt: null,
+    finishedAt: null,
+    errorCode: null,
+    errorMessage: null,
+    updatedAt: now,
+    createdAt: now,
+    domain: 'example.com',
+    ...overrides,
+  };
+}

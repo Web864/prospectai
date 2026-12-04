@@ -23,6 +23,7 @@ import {
   pitchCreatedResponseSchema,
 } from '@prospectai/validation';
 import { Badge, Button, Score, StatePanel } from './design-system';
+import { AnalysisProgress, AnalysisStopped } from './analysis-progress';
 import { Tabs, ToastProvider, useToast } from './interactive-controls';
 import { ResourceFeedback } from './resource-feedback';
 import { SendReportDialog } from './send-report-dialog';
@@ -131,24 +132,7 @@ function AnalysisRecord({ analysisId, jobId }: { analysisId: string; jobId?: str
     progress.status === 'success' &&
     !terminalStatuses.includes(progress.data.data.status as (typeof terminalStatuses)[number])
   ) {
-    const job = progress.data.data;
-    return (
-      <section className="state-panel" aria-live="polite">
-        <Badge>{job.status.replaceAll('_', ' ')}</Badge>
-        <h2>Analysis in progress</h2>
-        <p>{job.progress}% complete</p>
-        <div className="progress-track">
-          <span style={{ width: `${job.progress}%` }} />
-        </div>
-        <p className="muted">
-          {job.attempt > 0
-            ? `Attempt ${job.attempt} of ${job.maxAttempts}`
-            : 'Waiting for a worker'}
-          {job.startedAt &&
-            ` - Elapsed ${Math.max(0, Math.floor((clock - Date.parse(job.startedAt)) / 1000))}s`}
-        </p>
-      </section>
-    );
+    return <AnalysisProgress job={progress.data.data} now={clock} />;
   }
   if (
     jobId &&
@@ -156,11 +140,10 @@ function AnalysisRecord({ analysisId, jobId }: { analysisId: string; jobId?: str
     ['failed', 'cancelled'].includes(progress.data.data.status)
   )
     return (
-      <StatePanel
-        title={progress.data.data.status === 'cancelled' ? 'Analysis canceled' : 'Analysis failed'}
-      >
-        {progress.data.data.errorMessage ?? 'No results were produced for this analysis.'}
-      </StatePanel>
+      <AnalysisStopped
+        job={progress.data.data}
+        retryUrl={state.status === 'success' ? state.data.data.sourceUrl : null}
+      />
     );
   return (
     <ResourceFeedback
@@ -203,6 +186,59 @@ function AnalysisContent({ data }: { data: AnalysisData }) {
   const [busy, setBusy] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [sendOpen, setSendOpen] = useState(false);
+  const [pitchList, setPitchList] = useState(data.pitches);
+  const [generating, setGenerating] = useState<string | null>(null);
+  const [leadId, setLeadId] = useState<string | null>(data.leadId ?? null);
+  const [activeTab, setActiveTab] = useState('evidence');
+  const aiUnavailable = data.status === 'partial' && data.aiStatus !== 'completed';
+  async function generatePitch(opportunityId: string) {
+    if (generating) return;
+    setGenerating(opportunityId);
+    try {
+      const result = await webApiRequest('/pitches', pitchCreatedResponseSchema, {
+        method: 'POST',
+        body: JSON.stringify({ analysisId: data.id, opportunityId }),
+        // The provider may fall back to a second model after an overload, so allow for two calls.
+        timeoutMs: 75_000,
+      });
+      setPitchList((current) => [
+        { id: result.data.id, format: result.data.format, content: result.data.content },
+        ...current,
+      ]);
+      setActiveTab('pitches');
+      notify('Outreach draft created. Nothing has been sent.');
+    } catch (error) {
+      notify(
+        error instanceof ApiClientError ? error.message : 'The pitch could not be generated.',
+        'danger',
+      );
+    } finally {
+      setGenerating(null);
+    }
+  }
+  async function saveLead() {
+    if (busy || leadId) return;
+    setBusy(true);
+    try {
+      const result = await webApiRequest('/leads', leadCreatedResponseSchema, {
+        method: 'POST',
+        body: JSON.stringify({ analysisId: data.id, name: data.companyName ?? data.domain }),
+      });
+      setLeadId(result.data.id);
+      notify(result.data.message);
+    } catch (error) {
+      if (error instanceof ApiClientError && error.status === 409) {
+        setLeadId('existing');
+        notify('This website is already saved as a lead.');
+      } else
+        notify(
+          error instanceof ApiClientError ? error.message : 'The lead could not be saved.',
+          'danger',
+        );
+    } finally {
+      setBusy(false);
+    }
+  }
   async function exportPdf() {
     if (exporting) return;
     setExporting(true);

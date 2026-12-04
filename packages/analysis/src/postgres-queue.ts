@@ -87,6 +87,9 @@ export interface AnalysisJobProgress {
   errorCode: string | null;
   errorMessage: string | null;
   updatedAt: Date;
+  createdAt: Date;
+  /** Domain of the website being analyzed, so progress UIs can name it before results exist. */
+  domain: string | null;
 }
 
 export interface ReserveUsageAndEnqueueInput {
@@ -731,9 +734,17 @@ export class PostgresAnalysisJobQueue {
         errorCode: true,
         errorMessage: true,
         updatedAt: true,
+        createdAt: true,
+        analysis: { select: { website: { select: { domain: true } } } },
       },
     });
-    return job ? { ...job, status: statusFromDatabase[job.status] } : null;
+    if (!job) return null;
+    const { analysis, ...progress } = job;
+    return {
+      ...progress,
+      status: statusFromDatabase[job.status],
+      domain: analysis?.website.domain ?? null,
+    };
   }
 
   async disconnect() {

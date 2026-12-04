@@ -93,6 +93,9 @@ importers:
       '@prospectai/analysis':
         specifier: workspace:*
         version: link:../../packages/analysis
+      '@prospectai/analysis-runner':
+        specifier: workspace:*
+        version: link:../../packages/analysis-runner
       '@prospectai/api':
         specifier: workspace:*
         version: link:../../packages/api
@@ -166,6 +169,9 @@ importers:
       '@prospectai/analysis':
         specifier: workspace:*
         version: link:../../packages/analysis
+      '@prospectai/analysis-runner':
+        specifier: workspace:*
+        version: link:../../packages/analysis-runner
       '@prospectai/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -215,6 +221,30 @@ importers:
       '@prospectai/types':
         specifier: workspace:*
         version: link:../types
+
+  packages/analysis-runner:
+    dependencies:
+      '@prospectai/ai':
+        specifier: workspace:*
+        version: link:../ai
+      '@prospectai/analysis':
+        specifier: workspace:*
+        version: link:../analysis
+      '@prospectai/config':
+        specifier: workspace:*
+        version: link:../config
+      '@prospectai/crawler':
+        specifier: workspace:*
+        version: link:../crawler
+      '@prospectai/database':
+        specifier: workspace:*
+        version: link:../database
+      '@prospectai/scoring':
+        specifier: workspace:*
+        version: link:../scoring
+      '@prospectai/shared':
+        specifier: workspace:*
+        version: link:../shared
 
   packages/api:
     dependencies:
