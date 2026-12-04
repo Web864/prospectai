@@ -170,9 +170,34 @@ export const authCredentialsSchema = z.object({
   password: z.string().min(8).max(200),
 });
 export const emailActionSchema = z.object({ email: z.string().trim().email().max(320) });
+/** Shown next to every new-password field; keep it in sync with newPasswordSchema. */
+export const PASSWORD_POLICY_HINT =
+  'Use 8–128 characters with uppercase, lowercase, a number, and a symbol.';
+/**
+ * Policy for passwords chosen at signup or reset. Sign-in keeps the looser authCredentialsSchema
+ * so accounts created before this policy existed can still sign in.
+ */
+export const newPasswordSchema = z
+  .string()
+  .min(8, PASSWORD_POLICY_HINT)
+  .max(128, PASSWORD_POLICY_HINT)
+  .regex(/[a-z]/, PASSWORD_POLICY_HINT)
+  .regex(/[A-Z]/, PASSWORD_POLICY_HINT)
+  .regex(/[0-9]/, PASSWORD_POLICY_HINT)
+  .regex(/[^A-Za-z0-9]/, PASSWORD_POLICY_HINT);
+export const signupInputSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .max(200)
+    .optional()
+    .transform((value) => value || undefined),
+  email: z.string().trim().email().max(320),
+  password: newPasswordSchema,
+});
 export const resetPasswordSchema = z.object({
   token: z.string().min(1).max(512),
-  password: z.string().min(8).max(200),
+  password: newPasswordSchema,
 });
 export const actionResponseSchema = z.object({
   data: z.object({ message: z.string(), next: z.string().optional() }),
@@ -362,6 +387,7 @@ export const settingsResponseSchema = z.object({
 });
 
 export type AuthCredentials = z.infer<typeof authCredentialsSchema>;
+export type SignupInput = z.infer<typeof signupInputSchema>;
 export type OnboardingInput = z.infer<typeof onboardingInputSchema>;
 export const analysisListResponseSchema = z.object({
   data: z.array(

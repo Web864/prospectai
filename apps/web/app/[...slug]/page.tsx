@@ -68,18 +68,27 @@ function Auth({
   token?: string | undefined;
   returnTo?: string | undefined;
 }) {
-  const title =
-    page === 'signup'
-      ? 'Create your account'
-      : page === 'login'
-        ? 'Welcome back'
-        : page === 'forgot-password'
-          ? 'Reset your password'
-          : page === 'reset-password'
-            ? 'Choose a new password'
-            : 'Verify your email';
+  const copy: Record<string, { title: string; description: string }> = {
+    signup: {
+      title: 'Create your account',
+      description: 'Research prospects, audit their websites, and draft pitches in one workspace.',
+    },
+    login: { title: 'Welcome back', description: 'Sign in to your ProspectAI workspace.' },
+    'forgot-password': {
+      title: 'Reset your password',
+      description: 'We’ll email you a secure link to choose a new password.',
+    },
+    'reset-password': {
+      title: 'Choose a new password',
+      description: 'Pick a strong password you don’t use anywhere else.',
+    },
+  };
+  const { title, description } = copy[page] ?? {
+    title: 'Verify your email',
+    description: 'Confirm your address to secure your ProspectAI workspace.',
+  };
   return (
-    <FormPage title={title} description="Secure access to your ProspectAI workspace.">
+    <FormPage title={title} description={description} variant="auth">
       <AuthForm
         page={page as 'signup' | 'login' | 'verify-email' | 'forgot-password' | 'reset-password'}
         token={token}

@@ -12,7 +12,7 @@ AuthHandoff states are pending, approved, completed, expired, or canceled. AUTH_
 
 ## Registered Authentication
 
-Password accounts use salted scrypt hashes and hashed, expiring PostgreSQL sessions. Email verification and password reset use single-use hashed action tokens. Password reset revokes web and extension sessions.
+Password accounts use salted scrypt hashes and hashed, expiring PostgreSQL sessions. Email verification and password reset use single-use hashed action tokens. Password reset revokes web and extension sessions. New passwords chosen at signup or reset must be 8–128 characters with an uppercase letter, a lowercase letter, a number, and a symbol (`newPasswordSchema`); sign-in still accepts any 8+ character password so older accounts keep working. Signup also takes an optional name, stored as `Profile.displayName`.
 
 Google sign-in uses Authorization Code plus PKCE. ProspectAI stores encrypted OAuth state in a short-lived HttpOnly cookie and a hash on the pending extension authorization request. The callback verifies state, expiry, one-time consumption, Google audience, issuer, token expiry, and verified email, then issues the normal server session. Provider secrets never enter browser JavaScript or extension storage.
 

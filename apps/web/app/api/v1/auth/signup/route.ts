@@ -1,6 +1,6 @@
 import { apiError, parseJson, requestId } from '@prospectai/api';
 import { AppError, createLogger } from '@prospectai/shared';
-import { authCredentialsSchema } from '@prospectai/validation';
+import { signupInputSchema } from '@prospectai/validation';
 import {
   registerAccount,
   createWebSession,
@@ -16,8 +16,8 @@ export async function POST(request: Request) {
   const id = requestId(request.headers);
   try {
     await enforceRateLimit(request, 'auth.signup', 5, 15 * 60_000);
-    const input = await parseJson(request, authCredentialsSchema);
-    const { user, organization } = await registerAccount(input.email, input.password);
+    const input = await parseJson(request, signupInputSchema);
+    const { user, organization } = await registerAccount(input.email, input.password, input.name);
     const session = await createWebSession(user.id, organization.id);
     // The account already exists at this point. An email outage must not turn signup into an
     // error, or the user is left with an account they cannot sign in to from this response.
