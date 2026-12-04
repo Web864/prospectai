@@ -9,6 +9,7 @@ import {
   FileSearch,
   Globe2,
   RefreshCw,
+  Send,
   Sparkles,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -24,6 +25,7 @@ import {
 import { Badge, Button, Score, StatePanel } from './design-system';
 import { Tabs, ToastProvider, useToast } from './interactive-controls';
 import { ResourceFeedback } from './resource-feedback';
+import { SendReportDialog } from './send-report-dialog';
 import { useApiResource, type ResourceState } from '../lib/use-api-resource';
 import { ApiClientError, webApiRequest } from '../lib/web-api';
 import { groupFindings, pageLabel } from '../lib/finding-groups';
@@ -200,59 +202,7 @@ function AnalysisContent({ data }: { data: AnalysisData }) {
   const notify = useToast();
   const [busy, setBusy] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const [pitchList, setPitchList] = useState(data.pitches);
-  const [generating, setGenerating] = useState<string | null>(null);
-  const [leadId, setLeadId] = useState<string | null>(data.leadId ?? null);
-  const [activeTab, setActiveTab] = useState('evidence');
-  const aiUnavailable = data.status === 'partial' && data.aiStatus !== 'completed';
-  async function generatePitch(opportunityId: string) {
-    if (generating) return;
-    setGenerating(opportunityId);
-    try {
-      const result = await webApiRequest('/pitches', pitchCreatedResponseSchema, {
-        method: 'POST',
-        body: JSON.stringify({ analysisId: data.id, opportunityId }),
-        // The provider may fall back to a second model after an overload, so allow for two calls.
-        timeoutMs: 75_000,
-      });
-      setPitchList((current) => [
-        { id: result.data.id, format: result.data.format, content: result.data.content },
-        ...current,
-      ]);
-      setActiveTab('pitches');
-      notify('Outreach draft created. Nothing has been sent.');
-    } catch (error) {
-      notify(
-        error instanceof ApiClientError ? error.message : 'The pitch could not be generated.',
-        'danger',
-      );
-    } finally {
-      setGenerating(null);
-    }
-  }
-  async function saveLead() {
-    if (busy || leadId) return;
-    setBusy(true);
-    try {
-      const result = await webApiRequest('/leads', leadCreatedResponseSchema, {
-        method: 'POST',
-        body: JSON.stringify({ analysisId: data.id, name: data.companyName ?? data.domain }),
-      });
-      setLeadId(result.data.id);
-      notify(result.data.message);
-    } catch (error) {
-      if (error instanceof ApiClientError && error.status === 409) {
-        setLeadId('existing');
-        notify('This website is already saved as a lead.');
-      } else
-        notify(
-          error instanceof ApiClientError ? error.message : 'The lead could not be saved.',
-          'danger',
-        );
-    } finally {
-      setBusy(false);
-    }
-  }
+  const [sendOpen, setSendOpen] = useState(false);
   async function exportPdf() {
     if (exporting) return;
     setExporting(true);
@@ -467,6 +417,12 @@ function AnalysisContent({ data }: { data: AnalysisData }) {
             {exporting ? 'Exporting...' : 'Export PDF'}
           </Button>
         )}
+        {['completed', 'partial'].includes(data.status) && (
+          <Button className="button-secondary" onClick={() => setSendOpen(true)}>
+            <Send size={16} aria-hidden="true" />
+            Send report to client
+          </Button>
+        )}
         <Button className="button-secondary" disabled={busy} onClick={() => void reanalyze()}>
           <RefreshCw size={16} aria-hidden="true" />
           {busy ? 'Working...' : 'Re-analyze'}
@@ -573,6 +529,7 @@ function AnalysisContent({ data }: { data: AnalysisData }) {
           { id: 'pitches', label: 'Generated pitches', content: pitches },
         ]}
       />
+      <SendReportDialog analysisId={data.id} open={sendOpen} onOpenChange={setSendOpen} />
     </>
   );
 }

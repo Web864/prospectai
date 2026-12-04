@@ -511,3 +511,51 @@ export const authHandoffResponseSchema = z.object({
     status: authHandoffStatusSchema,
   }),
 });
+
+// Send a website report to a client by email.
+const singleLine = (max: number) =>
+  z
+    .string()
+    .trim()
+    .min(1)
+    .max(max)
+    .refine((value) => !/[\r\n]/.test(value), { message: 'Must be a single line.' });
+
+export const reportRecipientSchema = z.object({
+  contactId: z.string().nullable(),
+  name: z.string().nullable(),
+  email: z.string().email(),
+});
+
+export const sendReportDraftResponseSchema = z.object({
+  data: z.object({
+    analysisId: z.string(),
+    leadId: z.string().nullable(),
+    domain: z.string(),
+    websiteUrl: z.string(),
+    recipients: z.array(reportRecipientSchema),
+    subject: z.string(),
+    message: z.string(),
+    attachmentName: z.string(),
+    emailConfigured: z.boolean(),
+    replyTo: z.string().nullable(),
+  }),
+});
+
+export const sendReportSchema = z.object({
+  to: z.string().trim().toLowerCase().email().max(320),
+  recipientName: singleLine(200).optional(),
+  subject: singleLine(200),
+  message: z.string().trim().min(20).max(10_000),
+  // The user must tick the explicit "send to this address" confirmation in the dialog.
+  confirmRecipient: z.literal(true),
+  saveContact: z.boolean().default(false),
+});
+
+export const sendReportResultSchema = z.object({
+  data: z.object({
+    message: z.string(),
+    delivered: z.boolean(),
+    recipient: z.string(),
+  }),
+});
