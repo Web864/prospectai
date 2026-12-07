@@ -17,15 +17,28 @@ backend and nothing works. This is the most common reason the extension "does no
    pnpm --filter @prospectai/extension build:production
    ```
 
-   Production mode refuses localhost and non-HTTPS URLs, and sets the manifest host permission to that origin.
+   On Windows PowerShell, where `VAR=value command` does not work, put the two lines in a
+   `.env.production.local` file at the repository root instead (it is git-ignored) and run
+   `pnpm build:extension:production`:
+
+   ```dotenv
+   VITE_APP_URL=https://your-app.vercel.app
+   VITE_API_BASE_URL=https://your-app.vercel.app/api/v1
+   ```
+
+   Production mode refuses localhost and non-HTTPS URLs, sets the manifest host permission to that origin,
+   writes `apps/extension/dist-production`, and runs the release checks on it.
 
 4. Open `chrome://extensions`, enable Developer mode, **Remove** any older ProspectAI extension, then
-   **Load unpacked** and choose `apps/extension/dist`. Reloading an old copy keeps the old URL.
+   **Load unpacked** and choose `apps/extension/dist-production`. Reloading an old copy keeps the old URL.
+
+Never load `apps/extension/dist-dev`: it is written by `pnpm dev:extension` and only shows a "Vite Dev Mode"
+page unless the Vite dev server is running.
 
 ## Quick checks
 
 - Open the popup, right-click, **Inspect**, and watch the Network tab: requests must go to your domain, not localhost.
-- `apps/extension/dist/manifest.json` → `host_permissions` must list your domain.
+- `apps/extension/dist-production/manifest.json` → `host_permissions` must list your domain.
 - Sign-in uses Chrome's identity redirect (`https://<extension-id>.chromiumapp.org/`); the API already accepts it.
 
 ## Publishing to the Chrome Web Store
@@ -33,10 +46,10 @@ backend and nothing works. This is the most common reason the extension "does no
 Do these only after the web app is deployed and working on its final HTTPS domain, because the domain is baked
 into the extension build and cannot be changed without publishing a new version.
 
-1. **Build** with the final domain (see above), then zip the _contents_ of `apps/extension/dist` so that
+1. **Build** with the final domain (see above), then zip the _contents_ of `apps/extension/dist-production` so that
    `manifest.json` sits at the top level of the zip.
-   - Windows PowerShell: `Compress-Archive -Path apps\extension\dist\* -DestinationPath prospectai-extension.zip`
-   - macOS/Linux: `cd apps/extension/dist && zip -r ../../../prospectai-extension.zip .`
+   - Windows PowerShell: `Compress-Archive -Path apps\extension\dist-production\* -DestinationPath prospectai-extension.zip`
+   - macOS/Linux: `cd apps/extension/dist-production && zip -r ../../../prospectai-extension.zip .`
 2. **Developer account:** register at the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole)
    (one-time US$5 fee).
 3. **New item → upload the zip.** Raise the `version` in `apps/extension/manifest.config.ts` for every later update.

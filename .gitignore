@@ -3,6 +3,7 @@ node_modules
 .next-development
 dist
 dist-production
+dist-dev
 coverage
 playwright-report
 test-results
