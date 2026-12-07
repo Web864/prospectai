@@ -105,15 +105,26 @@ Worker tuning values are optional:
 
 ## Chrome extension
 
-While `pnpm dev:extension` is running:
+There are two ways to load the extension. Pick one, and never mix the folders.
 
-1. Open `chrome://extensions`.
-2. Enable Developer mode.
-3. Select Load unpacked.
-4. Choose `apps/extension/dist`.
-5. Pin ProspectAI and open it on a public `http` or `https` website tab.
+**Normal use (recommended): a self-contained build.**
 
-Vite serves popup and service-worker updates through its development server. Reopen the popup after UI edits. Reload the extension after manifest or service-worker lifecycle changes.
+1. Run `pnpm build:extension` (same as `pnpm --filter @prospectai/extension build`).
+2. Open `chrome://extensions` and enable Developer mode.
+3. Remove any older ProspectAI entry, select **Load unpacked**, and choose `apps/extension/dist`.
+4. Pin ProspectAI and open it on a public `http` or `https` website tab.
+
+This build talks to the web app on `http://localhost:3000`, so keep `pnpm dev:web` and
+`pnpm dev:worker` running. After pulling new code, rebuild and press the reload icon on the card.
+
+**Hot reload while editing extension code: the dev server.**
+
+`pnpm dev:extension` (also started by `pnpm dev`) writes `apps/extension/dist-dev`. That folder is
+only a loader: if Vite is not running on `localhost:5173`, the popup shows a **"Vite Dev Mode,
+Cannot connect to the Vite Dev Server"** page. Load `dist-dev` only while the dev server runs.
+If you see that page, either start `pnpm dev:extension` again or switch to the `dist` build above.
+
+Reopen the popup after UI edits. Reload the extension after manifest or service-worker lifecycle changes.
 
 After analysis submission, the extension polls `GET /api/v1/analysis-jobs/:jobId`. The endpoint resolves a hashed extension bearer token or hashed web session, derives the authoritative organization, and returns only that tenant's job.
 

@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "tsc --noEmit && vite build --mode local-development",
-    "build:production": "tsc --noEmit && vite build --mode production && node scripts/verify-release.mjs dist-production",
+    "build": "tsc --noEmit && vite build --mode local-development && node scripts/verify-standalone.mjs dist",
+    "build:production": "tsc --noEmit && vite build --mode production && node scripts/verify-standalone.mjs dist-production && node scripts/verify-release.mjs dist-production",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src --max-warnings=0",
     "test": "vitest run --passWithNoTests",
