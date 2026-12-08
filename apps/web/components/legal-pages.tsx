@@ -41,7 +41,8 @@ const privacySections: Section[] = [
   {
     heading: 'AI processing',
     paragraphs: [
-      'When AI assistance is enabled, a summary of the retrieved website content and its findings is sent to the configured AI provider to produce the business summary and pitch drafts. Website content is treated as untrusted input, AI output is validated before it is stored, and scores are calculated by deterministic rules rather than by the AI model. AI output can be wrong; review it before you rely on it or send it.',
+      'When AI assistance is enabled, the website domain, page title, description, headings and up to 40,000 characters of text retrieved from the analyzed site are sent to the configured AI provider to produce the business summary. To draft a pitch, the business summary, findings and chosen opportunity are sent. Website content is treated as untrusted input, AI output is validated before it is stored, and scores are calculated by deterministic rules rather than by the AI model. AI output can be wrong; review it before you rely on it or send it.',
+      'ProspectAI currently uses the unpaid tier of the Google Gemini API. Under Google’s terms for unpaid services, Google may use the content sent and the responses to improve its products and machine learning technologies, and human reviewers may read them. Do not analyze pages that contain sensitive or confidential information.',
     ],
   },
   {
@@ -53,7 +54,7 @@ const privacySections: Section[] = [
   {
     heading: 'Retention and deletion',
     paragraphs: [
-      'Account data is kept while your account is active. Guest sessions and their raw page content are expired automatically after the guest retention period. To delete your account and workspace data, or to request a copy of it, contact us using the address below; we will confirm the request from your account email.',
+      'Account data is kept while your account is active. Guest sessions expire after the guest retention period, and the raw page text stored for them is then removed automatically during routine maintenance. To delete your account and workspace data, or to request a copy of it, contact us using the address below; we will confirm the request from your account email.',
     ],
   },
 ];
