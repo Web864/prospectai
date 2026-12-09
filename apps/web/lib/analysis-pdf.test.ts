@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { PDFDocument } from 'pdf-lib';
+import { decodePDFRawStream, PDFArray, PDFDocument, PDFRawStream } from 'pdf-lib';
 import { generateAnalysisPdf, reportFilename, type AnalysisPdfReport } from './analysis-pdf';
 
 const report: AnalysisPdfReport = {
@@ -96,7 +96,23 @@ describe('persisted analysis PDF rendering', () => {
       ...report,
       opportunities: [opportunity('Searchers see a generated snippet instead of a chosen one.')],
     });
-    expect(same.byteLength).toBeLessThan(different.byteLength);
+    const countTextDraws = async (bytes: Uint8Array) => {
+      const pdf = await PDFDocument.load(bytes);
+      return pdf.getPages().reduce((total, page) => {
+        const contents = page.node.Contents();
+        if (!(contents instanceof PDFArray)) throw new Error('Expected generated page contents');
+        return (
+          total +
+          contents.asArray().reduce((count, entry) => {
+            const stream = pdf.context.lookup(entry);
+            if (!(stream instanceof PDFRawStream)) throw new Error('Expected a raw PDF stream');
+            const operators = Buffer.from(decodePDFRawStream(stream).decode()).toString('ascii');
+            return count + (operators.match(/ Tj$/gm)?.length ?? 0);
+          }, 0)
+        );
+      }, 0);
+    };
+    expect(await countTextDraws(same)).toBeLessThan(await countTextDraws(different));
   });
 
   it('sanitizes filenames and rejects excessive reports without silent truncation', async () => {
