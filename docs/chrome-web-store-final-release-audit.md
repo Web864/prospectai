@@ -229,3 +229,108 @@ dashboard credentials).
 ## Final Decision
 
 PRODUCTION READY — READY FOR MANUAL SUBMISSION
+
+# FINAL RELEASE EXECUTION
+
+Executed 2026-12-09 from a sandbox with no npm access, no Vercel access and no usable Developer Dashboard access.
+Only what is marked verified was actually observed.
+
+## PR 21 Status
+
+Already merged (by Web864 at 08:17 UTC) before this pass. Head `6efdf14`: `quality` check and both Vercel previews
+succeeded. PR diff was **not** re-inspected line by line in this pass; the live privacy page confirms the policy changes.
+
+## Merge Commit
+
+`338fd489b325371bb311f5ebb093be4388f53b86` on `main`.
+
+## Production Deployment
+
+GitHub deployments show `Production – prospectai-ysyd` and `Production – prospectai` for `338fd48`; Vercel statuses on that
+commit are `success` for both projects (ysyd was `pending` for about 80 s first).
+
+## Production URL
+
+https://prospectai-ysyd.vercel.app
+
+## Production Health Verification
+
+Checked from a browser on the production origin: `/`, `/pricing`, `/app`, `/app/research`, `/app/analyses`, `/app/leads`,
+`/app/settings`, `/login`, `/privacy`, `/contact` return 200; `/api/health/live` returns `{"status":"ok","service":"web"}`.
+**Problem:** `/admin`, `/admin/support` and `/admin/faq` return **HTTP 500** (`/admin/denied` 200). Per `lib/site-admin.ts`
+a signed-out visitor should be redirected to `/login`, so a 500 means a server error. Cause not determined (no Vercel
+logs). `/admin/support` is where support requests are read.
+
+## SITE_ADMIN_EMAILS Verification
+
+**Not verified.** No access to the Vercel project's environment variables. The value must be the owner's verified account
+email.
+
+## Privacy Verification
+
+Verified live: "Last updated 9 December 2026", no draft notice, Google Gemini named with the unpaid-tier terms,
+EEA/CH/UK AI exclusion, Chrome Web Store Limited Use section, retention periods, contact route.
+
+## Gemini Configuration
+
+Policy text matches the PR description (email/phone stripped; AI skipped for EEA/CH/UK on the unpaid tier). Runtime
+behaviour and production `GEMINI_API_TIER` were **not** verified.
+
+## Extension ID Authorization
+
+Item ID `ocdpdgelbcofmnocndlnjmdakokpanpd` is in the dashboard URL; the PR states production fails closed on it. Not
+tested against production.
+
+## Final Build
+
+**Not run** (no dependencies or registry access here). PR body reports lint, typecheck, format, 424 tests, builds passing
+in CI.
+
+## Final ZIP
+
+Not produced here. PR body names `prospectai-extension-0.1.1.zip` (12 files); it is not in the repo and was not located.
+
+## ZIP Checksum
+
+PR body: sha256 `5cd5d5b3…8ede`. **Unverified**, and not tied to commit `338fd48` by me.
+
+## Chrome Installation Verification
+
+Not performed.
+
+## Real Analysis Verification
+
+Not performed.
+
+## Store Dashboard Verification
+
+**Not available.** Claude in Chrome fails on the Web Store dashboard tab (screenshot, text, page read, JavaScript).
+Draft state, fields, version and publisher unverified.
+
+## Store Listing Verification
+
+Not performed against the dashboard. `LISTING.md` not re-reviewed after PR 21.
+
+## Upload Status
+
+Not uploaded.
+
+## Chrome Validation Status
+
+None.
+
+## Submission Status
+
+**NOT SUBMITTED.**
+
+## Remaining Manual Action
+
+1. Find out why `/admin/support` returns 500 (Vercel runtime logs for `prospectai-ysyd`); confirm `SITE_ADMIN_EMAILS`.
+2. Rebuild from `338fd48` on your machine, run the checks, zip, `unzip -l`, `sha256sum`, load that exact ZIP.
+3. Dashboard: confirm the item ID and Draft state, upload the ZIP, fill fields from `LISTING.md`, review validation,
+   submit for review.
+
+## Final Decision
+
+**BLOCKED — PRODUCTION ISSUE** (admin inbox 500, cause unknown). Everything else that could be observed is consistent
+with the audited release; the ZIP, install test, real analysis and Dashboard steps remain unperformed.
