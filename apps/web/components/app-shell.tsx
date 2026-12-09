@@ -92,7 +92,7 @@ export function AppShell({
     <div className={`app-shell v3-app${sidebarExpanded ? '' : ' sidebar-collapsed'}`}>
       <aside className="workspace-sidebar v3-side">
         <Link className="brand workspace-brand v3-logo" href="/" aria-label="ProspectAI home">
-          <BrandMark size="1.15em" />
+          <BrandMark />
           <span>
             Prospect<span className="brand-accent">AI</span>
           </span>

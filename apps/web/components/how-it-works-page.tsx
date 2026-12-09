@@ -169,8 +169,11 @@ function WorkflowProductPreview() {
   return (
     <div className="how-product-preview" aria-label="Illustrative ProspectAI opportunity view">
       <div className="how-preview-header">
-        <span>
-          <BrandMark size={20} /> ProspectAI
+        <span className="pa-lockup">
+          <BrandMark />
+          <span>
+            Prospect<span className="brand-accent">AI</span>
+          </span>
         </span>
         <small>Illustrative example</small>
       </div>

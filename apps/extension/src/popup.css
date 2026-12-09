@@ -277,14 +277,12 @@ textarea {
   line-height: 1.15;
 }
 
-.brand-name {
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.brand-name strong {
-  color: var(--brand-signal);
+/* Outlined Manrope wordmark (brand/source): cap height 12 px, so the 96-unit viewBox is 16 px tall. */
+.brand-wordmark {
+  display: block;
+  height: 16px;
+  width: auto;
+  color: var(--ink);
 }
 
 .brand-tagline {

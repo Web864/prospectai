@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { metadata } from '../app/layout';
@@ -12,6 +12,15 @@ function pngSize(path: string) {
 }
 
 describe('brand assets', () => {
+  it('ships no unreferenced or competing logo files', () => {
+    // Everything here is referenced by app/layout.tsx or components/structured-data.tsx.
+    expect(readdirSync(publicFile('/brand')).sort()).toEqual([
+      'apple-touch-icon.png',
+      'favicon.svg',
+      'prospectai-logo-512.png',
+    ]);
+  });
+
   it('every icon in the page metadata exists', () => {
     const icons = metadata.icons as {
       icon: { url: string }[];

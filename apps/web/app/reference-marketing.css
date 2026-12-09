@@ -20,11 +20,6 @@ body:has(.reference-page) .brand-lockup {
   font-size: 31px;
 }
 
-body:has(.reference-page) .brand-lockup .pa-brand-mark {
-  width: 54px;
-  height: 54px;
-}
-
 body:has(.reference-page) .marketing-nav .marketing-links {
   gap: 49px;
 }
@@ -810,11 +805,6 @@ body:has(.reference-page) .nav-cta {
     font-size: 26px;
   }
 
-  body:has(.reference-page) .brand-lockup .pa-brand-mark {
-    width: 46px;
-    height: 46px;
-  }
-
   body:has(.reference-page) .marketing-nav .marketing-links {
     gap: 26px;
   }
@@ -865,11 +855,6 @@ body:has(.reference-page) .nav-cta {
 
   body:has(.reference-page) .brand-lockup {
     font-size: 23px;
-  }
-
-  body:has(.reference-page) .brand-lockup .pa-brand-mark {
-    width: 34px;
-    height: 34px;
   }
 
   .reference-page {
@@ -1131,11 +1116,6 @@ body:has(.reference-resources) .brand-lockup {
   letter-spacing: -0.7px;
 }
 
-body:has(.reference-resources) .brand-lockup .pa-brand-mark {
-  width: 54px;
-  height: 54px;
-}
-
 body:has(.reference-resources) .marketing-nav .marketing-links {
   gap: 45px;
 }
@@ -1376,11 +1356,6 @@ body:has(.reference-resources) .nav-cta {
     font-size: 24px;
   }
 
-  body:has(.reference-resources) .brand-lockup .pa-brand-mark {
-    width: 38px;
-    height: 38px;
-  }
-
   .reference-resources {
     min-height: calc(100vh - 76px);
   }
@@ -1494,12 +1469,6 @@ body:has(.reference-resources) .brand-lockup {
   letter-spacing: 0;
 }
 
-body:has(.reference-page) .brand-lockup .pa-brand-mark,
-body:has(.reference-resources) .brand-lockup .pa-brand-mark {
-  width: 54px;
-  height: 54px;
-}
-
 body:has(.reference-page) .marketing-nav .marketing-links,
 body:has(.reference-resources) .marketing-nav .marketing-links {
   gap: 49px;
@@ -1532,12 +1501,6 @@ body:has(.reference-resources) .nav-cta {
   body:has(.reference-page) .brand-lockup,
   body:has(.reference-resources) .brand-lockup {
     font-size: 26px;
-  }
-
-  body:has(.reference-page) .brand-lockup .pa-brand-mark,
-  body:has(.reference-resources) .brand-lockup .pa-brand-mark {
-    width: 46px;
-    height: 46px;
   }
 
   body:has(.reference-page) .marketing-nav .marketing-links,
@@ -1574,12 +1537,6 @@ body:has(.reference-resources) .nav-cta {
   body:has(.reference-page) .brand-lockup,
   body:has(.reference-resources) .brand-lockup {
     font-size: 23px;
-  }
-
-  body:has(.reference-page) .brand-lockup .pa-brand-mark,
-  body:has(.reference-resources) .brand-lockup .pa-brand-mark {
-    width: 34px;
-    height: 34px;
   }
 }
 

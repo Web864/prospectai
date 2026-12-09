@@ -39,13 +39,17 @@ export const symbol = {
 
 /**
  * Hand-hinted 16 x 16 version for the toolbar and tab favicon. It fills 14 of 16 px
- * (the master would use 12), keeps every straight edge on the pixel grid and keeps
- * a clear 1-2 px channel between the three parts.
+ * (the master would use 12), keeps every straight edge on the pixel grid and keeps a
+ * clear 2 px channel between the parts: 2 px between stem and sweep, and 2 px between
+ * sweep and signal. The sweep is therefore 8 px wide and 7 px tall (a quarter ellipse,
+ * one pixel shorter than the master's quarter circle). The first version of this icon
+ * had only a 1 px channel above the signal against 2 px beside the stem, so the dot sat
+ * closer to the sweep than the sweep to the stem.
  */
 export const symbol16 = {
   viewBox: '0 0 16 16',
   stem: { x: 1, y: 1, width: 4, height: 14, rx: 0.75 },
-  sweep: 'M7 1a8 8 0 0 1 8 8H7z',
+  sweep: 'M7 1a8 7 0 0 1 8 7H7z',
   signal: { cx: 12.5, cy: 12.5, r: 2.5 },
 };
 

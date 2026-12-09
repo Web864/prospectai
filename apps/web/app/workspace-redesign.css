@@ -849,14 +849,6 @@
   --pa-brand-signal: #27c5aa;
   flex-shrink: 0;
 }
-.app-shell.v3-app .v3-logo .pa-brand-mark {
-  width: 34px;
-  height: 34px;
-  box-shadow: none;
-}
-.app-shell.v3-app .v3-logo .brand-accent {
-  color: #31c5a5;
-}
 .app-shell.v3-app .v3-nav {
   display: flex;
   gap: 5px;
