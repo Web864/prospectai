@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { AppError } from '@prospectai/shared';
-import { apiError, parseJson } from '../src/index';
+import { apiError, maxJsonBodyBytes, parseJson } from '../src/index';
 
 const logged = () => vi.spyOn(console, 'log').mockImplementation(() => undefined);
 
@@ -84,8 +84,6 @@ describe('parseJson', () => {
 
 describe('parseJson body limit', () => {
   it('rejects bodies larger than the API limit before validation', async () => {
-    const { parseJson, maxJsonBodyBytes } = await import('../src/index');
-    const { z } = await import('zod');
     const body = JSON.stringify({ value: 'x'.repeat(maxJsonBodyBytes) });
     await expect(
       parseJson(new Request('http://x.test', { method: 'POST', body }), z.object({})),
@@ -96,5 +94,40 @@ describe('parseJson body limit', () => {
         z.object({ ok: z.boolean() }),
       ),
     ).resolves.toEqual({ ok: true });
+  });
+
+  it('cancels a stream that exceeds its declared size and the byte limit', async () => {
+    const cancel = vi.fn();
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array(maxJsonBodyBytes));
+        controller.enqueue(Uint8Array.of(1));
+      },
+      cancel,
+    });
+    const request = new Request('http://x.test', {
+      method: 'POST',
+      body,
+      headers: { 'Content-Length': '1' },
+      ...{ duplex: 'half' },
+    });
+    await expect(parseJson(request, z.object({}))).rejects.toMatchObject({ status: 413 });
+    expect(cancel).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    Array.from({ length: 129 }, () => null),
+    Object.fromEntries(Array.from({ length: 129 }, (_, index) => [index, null])),
+    Array.from({ length: 64 }, () => Array.from({ length: 64 }, () => null)),
+    Array.from({ length: 33 }).reduce<unknown>((value) => ({ value }), null),
+  ])('rejects JSON outside the shape budget before schema validation', async (value) => {
+    const validate = vi.fn();
+    const schema = z.unknown().transform(validate);
+    const request = new Request('http://x.test', {
+      method: 'POST',
+      body: JSON.stringify({ value }),
+    });
+    await expect(parseJson(request, schema)).rejects.toMatchObject({ status: 413 });
+    expect(validate).not.toHaveBeenCalled();
   });
 });
