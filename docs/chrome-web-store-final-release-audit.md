@@ -290,19 +290,28 @@ cookie-free requests to all three routes still redirected to login.
 
 ## Production Deployment
 
-Pending publication of the fix. Vercel deploys this project from `main`.
+The fix was pushed to `main` in `ee5a415ffcb2ca0628a1d0c6a1b55c30f60525b7`.
+The follow-up `22aa73192370725216c93651ece7d29b0822836e` normalized test file line endings.
+[Vercel marked that production deployment Ready](https://vercel.com/dev-x15/prospectai-ysyd/13gs3g8N5HTpogEkCqRqHet5RrBZ)
+and assigned the existing `prospectai-ysyd.vercel.app` domain.
 
 ## Production Verification
 
-Before the fix, cookie-free requests to `/admin`, `/admin/support`, and `/admin/faq` returned
-307 to login. The homepage, pricing, all requested workspace pages, login, privacy, contact,
-and the liveness endpoint returned HTTP 200. Post-deployment verification is pending.
+Each of `/admin`, `/admin/support`, and `/admin/faq` returned 307 to login without a cookie
+and 307 to `/admin/denied` with an invalid cookie. The available browser session also landed on
+the denied page for all three routes. Vercel runtime logs showed the expected 307s for the
+post-deployment probes, with no 500 in those request rows.
+
+The homepage, pricing, `/app`, `/app/research`, `/app/analyses`, `/app/leads`,
+`/app/settings`, login, privacy, contact, and `/api/health/live` returned HTTP 200.
+Liveness returned `{"status":"ok","service":"web"}`.
 
 ## Remaining Issues
 
-Verify the fixed deployment in Vercel, repeat production cookie-free requests, confirm
-authenticated admin access with the configured account, and check runtime logs.
+An interactive sign-in with the verified, allowlisted production account is required to confirm
+access to the dashboard, support inbox, and FAQ editor in production. The contact submission to
+authorized inbox flow passed against local PostgreSQL.
 
 ## Final Release Status
 
-**BLOCKED pending deployment and production verification.** Chrome Web Store submission remains on hold.
+**BLOCKED pending configured-admin verification.** Chrome Web Store submission remains on hold.
