@@ -109,11 +109,12 @@ export const loadAiEnvironment = (environment: NodeJS.ProcessEnv = process.env) 
   if (provider === 'gemini') {
     return aiSchema.parse({
       OPENAI_API_KEY: environment.GEMINI_API_KEY,
-      OPENAI_MODEL: environment.GEMINI_MODEL || 'gemini-3.8-flash',
+      OPENAI_MODEL: environment.GEMINI_MODEL || 'gemini-3.5-flash-lite',
       OPENAI_BASE_URL: 'https://generativelanguage.googleapis.com/v1beta/openai/',
-      // Gemini preview models regularly return 503 "high demand"; fall back to Google's stable
-      // flash alias unless the operator chose their own fallbacks.
-      AI_FALLBACK_MODELS: environment.AI_FALLBACK_MODELS ?? 'gemini-flash-latest',
+      // On the free tier the full Flash models often time out or return 503 "high demand", so
+      // default to Flash-Lite and fall back to other Flash-Lite IDs unless the operator chose.
+      AI_FALLBACK_MODELS:
+        environment.AI_FALLBACK_MODELS ?? 'gemini-3.1-flash-lite,gemini-flash-lite-latest',
     });
   }
   return aiSchema.parse(environment);

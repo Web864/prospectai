@@ -46,6 +46,11 @@ export function buildUntrustedWebsitePrompt(input: BusinessAnalysisInput) {
   });
 }
 
+/** Upper bound on provider calls for one piece of output: the primary model and two fallbacks. */
+const MAX_MODELS = 3;
+/** Per call. Healthy Flash-Lite answers in a few seconds, so three calls stay within a minute. */
+const REQUEST_TIMEOUT_MS = 20_000;
+
 export class OpenAiProvider implements AIProvider {
   constructor(
     private readonly configuration: {
@@ -54,8 +59,8 @@ export class OpenAiProvider implements AIProvider {
       baseUrl: string;
       /**
        * Models tried, in order, only when the previous model reports a temporary server-side
-       * outage (HTTP 500/502/503/504, for example Gemini's "model is experiencing high demand")
-       * or does not answer within the time limit.
+       * outage (HTTP 500/502/503/504, for example Gemini's "model is experiencing high demand"),
+       * does not answer within the time limit, or does not exist (404, a retired model ID).
        * Quota, authorization and invalid-output failures are never retried.
        */
       fallbackModels?: readonly string[];
@@ -69,7 +74,7 @@ export class OpenAiProvider implements AIProvider {
       ...(this.configuration.fallbackModels ?? []).filter(
         (model) => model && model !== this.configuration.model,
       ),
-    ];
+    ].slice(0, MAX_MODELS);
     for (const [index, model] of models.entries()) {
       try {
         return await this.request(model, system, payload);
@@ -78,7 +83,8 @@ export class OpenAiProvider implements AIProvider {
         // worth one try on the next model. Quota, auth and invalid output are not.
         const temporary =
           error instanceof AppError &&
-          ['overloaded', 'timeout'].includes(String(error.details.reason)) &&
+          (['overloaded', 'timeout'].includes(String(error.details.reason)) ||
+            error.details.providerStatus === 404) &&
           index < models.length - 1;
         if (!temporary) throw error;
       }
@@ -108,7 +114,7 @@ export class OpenAiProvider implements AIProvider {
               { role: 'user', content: JSON.stringify(payload) },
             ],
           }),
-          signal: AbortSignal.timeout(30_000),
+          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         },
       );
     } catch (error) {

@@ -113,6 +113,33 @@ describe('OpenAI provider response contract', () => {
     ).resolves.toMatchObject({ companyName: 'Spare' });
     expect(models).toEqual(['slow-model', 'spare-model']);
   });
+  it('stops after three models, and treats a retired model ID as a reason to move on', async () => {
+    const models: string[] = [];
+    const provider = new OpenAiProvider(
+      {
+        apiKey: 'test-only',
+        model: 'retired',
+        baseUrl: 'https://api.openai.com/v1',
+        fallbackModels: ['busy-a', 'busy-b', 'never-called'],
+      },
+      async (_url, init) => {
+        const model = (JSON.parse(String(init?.body)) as { model: string }).model;
+        models.push(model);
+        return new Response(null, { status: model === 'retired' ? 404 : 503 });
+      },
+    );
+    await expect(
+      provider.analyzeBusiness({
+        domain: 'example.com',
+        title: null,
+        description: null,
+        headings: [],
+        boundedText: '',
+      }),
+    ).rejects.toMatchObject({ details: { reason: 'overloaded' } });
+    expect(models).toEqual(['retired', 'busy-a', 'busy-b']);
+  });
+
   it('does not use the fallback model for quota or authorization failures', async () => {
     let calls = 0;
     const provider = new OpenAiProvider(

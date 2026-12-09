@@ -1,4 +1,5 @@
 export { processJob } from './process-job';
+export { runMaintenance } from './maintenance';
 export {
   drainAnalysisQueue,
   describeDrainError,
