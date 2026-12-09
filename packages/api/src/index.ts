@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { AppError, createLogger, errorEnvelope } from '@prospectai/shared';
-import { ZodError, type ZodType } from 'zod';
+import { flattenError, ZodError, type ZodType } from 'zod';
 
 const logger = createLogger('api');
 
@@ -40,7 +40,7 @@ export function apiError(error: unknown, id: string): Response {
     return Response.json(
       errorEnvelope(
         new AppError('VALIDATION_ERROR', 'The request is invalid.', 400, {
-          issues: error.flatten(),
+          issues: flattenError(error),
         }),
         id,
       ),
@@ -86,20 +86,56 @@ export function apiError(error: unknown, id: string): Response {
 /** Largest JSON body any API route accepts. Bounds parsing and validation cost per request. */
 export const maxJsonBodyBytes = 256 * 1024;
 
-export async function parseJson<T>(request: Request, schema: ZodType<T>): Promise<T> {
+/** Enforce the actual byte limit even when Content-Length is absent or understated. */
+export async function readBoundedBody(request: Request, maxBytes: number): Promise<string> {
   const declared = Number(request.headers.get('content-length'));
-  if (Number.isFinite(declared) && declared > maxJsonBodyBytes)
+  if (Number.isFinite(declared) && declared > maxBytes)
     throw new AppError('VALIDATION_ERROR', 'The request body is too large.', 413);
+  if (!request.body) return '';
+
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = '';
+  try {
+    for (let result = await reader.read(); !result.done; result = await reader.read()) {
+      size += result.value.byteLength;
+      if (size > maxBytes) {
+        void reader.cancel().catch(() => undefined);
+        throw new AppError('VALIDATION_ERROR', 'The request body is too large.', 413);
+      }
+      text += decoder.decode(result.value, { stream: true });
+    }
+    return text + decoder.decode();
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+/** Current API schemas use at most 30 entries in a collection and only shallow objects. */
+function assertJsonShape(body: unknown) {
+  const pending = [{ value: body, depth: 0 }];
+  let values = 1;
+  while (pending.length) {
+    const { value, depth } = pending.pop()!;
+    if (value === null || typeof value !== 'object') continue;
+    const children = Object.values(value);
+    values += children.length;
+    if (depth >= 32 || children.length > 128 || values > 4_096)
+      throw new AppError('VALIDATION_ERROR', 'The request JSON is too complex.', 413);
+    for (const child of children) pending.push({ value: child, depth: depth + 1 });
+  }
+}
+
+export async function parseJson<T>(request: Request, schema: ZodType<T>): Promise<T> {
   let body: unknown;
   try {
-    const text = await request.text();
-    if (Buffer.byteLength(text) > maxJsonBodyBytes)
-      throw new AppError('VALIDATION_ERROR', 'The request body is too large.', 413);
-    body = JSON.parse(text);
+    body = JSON.parse(await readBoundedBody(request, maxJsonBodyBytes));
   } catch (error) {
     if (error instanceof AppError) throw error;
     // Unreadable or non-JSON bodies are a client error, not a server fault.
     throw new AppError('VALIDATION_ERROR', 'The request body must be valid JSON.', 400);
   }
+  assertJsonShape(body);
   return schema.parse(body);
 }
