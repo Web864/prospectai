@@ -42,7 +42,8 @@ for (const file of files) {
     problems.push(`${file} references a local origin`);
   if (/sk-[A-Za-z0-9]{20,}|sk_live_|whsec_|AIza[0-9A-Za-z_-]{30,}/.test(text))
     problems.push(`${file} contains something that looks like a secret key`);
-  if (/\beval\(|new Function\(/.test(text)) problems.push(`${file} uses eval or new Function`);
+  if (/\beval\s*\(|\bnew\s+Function\s*\(|=\s*Function\b(?!\s*\.)/.test(text))
+    problems.push(`${file} uses eval or the Function constructor`);
 }
 
 if (problems.length) {
