@@ -5,7 +5,7 @@ Date: 2026-12-09 · Branch: `claude/project-thread-lhk5o5` · Extension version:
 
 ## Executive Verdict
 
-**PRODUCTION READY — READY FOR MANUAL SUBMISSION** (once this branch is merged and deployed to
+**SUPERSEDED BY ADMIN PRODUCTION VERIFICATION BELOW** (once this branch is merged and deployed to
 `prospectai-ysyd.vercel.app`).
 
 Every code, configuration and content blocker from earlier audits is fixed and tested. The release ZIP was built,
@@ -228,4 +228,81 @@ dashboard credentials).
 
 ## Final Decision
 
-PRODUCTION READY — READY FOR MANUAL SUBMISSION
+SUPERSEDED BY ADMIN PRODUCTION VERIFICATION BELOW
+
+## Admin 500 Root Cause
+
+Prisma Client 6.14 failed to initialize in the Vercel admin page functions because their deployment
+bundles lacked `libquery_engine-rhel-openssl-3.0.x.so.node`. The schema already generates the Vercel
+binary target. Next.js explicitly included the generated client files for API routes only.
+
+## Evidence
+
+Vercel production deployment `338fd489b325371bb311f5ebb093be4388f53b86` logged
+`PrismaClientInitializationError` on admin page requests and named the missing engine.
+Requests to all three admin routes carrying an invalid session cookie returned HTTP 500. Cookie-free requests
+to all three admin routes returned HTTP 307 to login. A cookie triggers the Prisma session lookup
+before the visitor's identity can be established. No route middleware handles these requests.
+The admin layout renders the shell and each protected page awaits the shared authorization guard
+before reading its content. The guard calls Next.js redirects outside any catch block.
+
+## Files Changed
+
+- `apps/web/next.config.ts`
+- `apps/web/lib/site-admin.test.ts`
+- `.github/workflows/ci.yml`
+- `tests/integration/admin-build-traces.mjs`
+- `tests/integration/admin-runtime.mjs`
+- `tests/README.md`
+- `docs/chrome-web-store-final-release-audit.md`
+
+## Fix
+
+Include the generated Prisma Client files in the Next.js output traces for `/admin` and its
+descendants. The existing API trace coverage remains in place. The Vercel build already runs
+Prisma generation. This fix requires no schema migration.
+
+## Security Impact
+
+Admin pages and server actions continue to require an active, unrevoked session and a verified
+email on the site-wide allowlist. The guard reads `prospectai_session` before using
+`SESSION_SECRET` to hash the token for the database lookup. The shared authentication loader
+also requires `EXTENSION_TOKEN_PEPPER`. Prisma needs `DATABASE_URL`. All four configuration names,
+including `SITE_ADMIN_EMAILS`, are present in Vercel. Values were left masked.
+The allowlist uses comma-separated, trimmed, case-insensitive entries. A missing or empty
+allowlist grants nobody access. The support inbox is site-wide and requires the same site admin
+authorization for reads and status changes.
+
+## Regression Tests
+
+CI checks the production route manifests for the Vercel Prisma engine. The local HTTP harness
+covers cookie-free visitors, invalid and expired sessions, verified non-admins and verified admins
+on all three routes. It also submits a synthetic support request through the public API and
+checks that only the authorized inbox renders it. The allowlist unit tests cover missing, empty,
+malformed and whitespace-padded configuration.
+
+Lint, typecheck, formatting, all 427 unit tests, the monorepo build, Prisma validation, and
+`git diff --check` passed. All seven migrations applied to disposable local PostgreSQL and
+migration status was up to date. The built route traces included the RHEL engine for all four
+protected admin pages. The production-mode HTTP harness passed all session cases on each of
+the three requested routes and confirmed the contact-to-inbox flow. With the database stopped,
+cookie-free requests to all three routes still redirected to login.
+
+## Production Deployment
+
+Pending publication of the fix. Vercel deploys this project from `main`.
+
+## Production Verification
+
+Before the fix, cookie-free requests to `/admin`, `/admin/support`, and `/admin/faq` returned
+307 to login. The homepage, pricing, all requested workspace pages, login, privacy, contact,
+and the liveness endpoint returned HTTP 200. Post-deployment verification is pending.
+
+## Remaining Issues
+
+Verify the fixed deployment in Vercel, repeat production cookie-free requests, confirm
+authenticated admin access with the configured account, and check runtime logs.
+
+## Final Release Status
+
+**BLOCKED pending deployment and production verification.** Chrome Web Store submission remains on hold.

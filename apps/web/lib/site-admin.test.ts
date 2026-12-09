@@ -3,7 +3,7 @@ import { isSiteAdmin, siteAdminEmails } from './site-admin';
 import { sitePageInputSchema, slugify } from './site-content';
 
 describe('site admin access', () => {
-  const environment = { SITE_ADMIN_EMAILS: ' Owner@Example.com, editor@example.com ' };
+  const environment = { SITE_ADMIN_EMAILS: ' , Owner@Example.com, , editor@example.com, ' };
 
   it('parses the allowlist case-insensitively', () => {
     expect([...siteAdminEmails(environment)]).toEqual(['owner@example.com', 'editor@example.com']);
@@ -22,11 +22,17 @@ describe('site admin access', () => {
     ).toBe(false);
   });
 
-  it('denies everyone when the allowlist is empty', () => {
-    expect(isSiteAdmin({ email: 'owner@example.com', emailVerifiedAt: new Date() }, {})).toBe(
-      false,
-    );
-  });
+  it.each([undefined, '', '  , , ', 'malformed, owner@example.com editor@example.com'])(
+    'denies access with an unconfigured or malformed allowlist (%s)',
+    (SITE_ADMIN_EMAILS) => {
+      expect(
+        isSiteAdmin(
+          { email: 'owner@example.com', emailVerifiedAt: new Date() },
+          { SITE_ADMIN_EMAILS },
+        ),
+      ).toBe(false);
+    },
+  );
 });
 
 describe('site content validation', () => {
