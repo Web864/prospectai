@@ -9,7 +9,7 @@
   "dependencies": {
     "@prospectai/shared": "workspace:*",
     "@prospectai/validation": "workspace:*",
-    "zod": "3.24.3"
+    "zod": "4.6.6"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
