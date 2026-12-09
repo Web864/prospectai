@@ -4,6 +4,7 @@ import fontkit from '@pdf-lib/fontkit';
 import { PDFDocument, rgb, type PDFPage } from 'pdf-lib';
 import { AppError } from '@prospectai/shared';
 import type { AnalysisPdfReport } from './analysis-pdf';
+import { wordmark } from './brand-wordmark.generated';
 import { groupFindings, pageLabel } from './finding-groups';
 
 type Color = ReturnType<typeof rgb>;
@@ -48,6 +49,24 @@ function drawBrandMark(page: PDFPage, { x, y, size }: { x: number; y: number; si
     size: 6 * scale,
     color: brandSignal,
   });
+}
+
+/**
+ * Symbol plus the outlined Manrope wordmark (the same paths as brand/source/prospectai-lockup.svg),
+ * so the report header matches the web and the extension instead of using the report's body font.
+ * The symbol is 1.4 x the cap height and the gap is a third of the symbol, as in the logo files.
+ * Returns the x of the right edge of the lockup.
+ */
+function drawBrandLockup(page: PDFPage, { x, y, size }: { x: number; y: number; size: number }) {
+  drawBrandMark(page, { x, y, size });
+  const scale = size / 1.4 / wordmark.capHeight;
+  const capHeight = wordmark.capHeight * scale;
+  const baseline = y + (size - capHeight) / 2;
+  const left = x + size + size / 3 - wordmark.bounds[0] * scale;
+  // drawSvgPath is y-down from its origin; the outlines already have the baseline at y = 0.
+  page.drawSvgPath(wordmark.prospect, { x: left, y: baseline, scale, color: brandInk });
+  page.drawSvgPath(wordmark.ai, { x: left, y: baseline, scale, color: brandSignal });
+  return left + wordmark.bounds[2] * scale;
 }
 
 const severityRank: Record<string, number> = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1, INFO: 0 };
@@ -787,18 +806,15 @@ export async function renderAnalysisPdf(
   const pageList = document.getPages();
   for (const [index, current] of pageList.entries()) {
     current.drawRectangle({ x: 0, y: PAGE[1] - 6, width: PAGE[0], height: 6, color: teal });
-    drawBrandMark(current, { x: 50, y: 781, size: 22 });
-    current.drawText('Prospect', { x: 80, y: 787, size: 14, font: bold, color: brandInk });
-    current.drawText('AI', {
-      x: 80 + bold.widthOfTextAtSize('Prospect', 14),
-      y: 787,
-      size: 14,
-      font: bold,
-      color: teal,
-    });
-    const headerName = clean(
+    const lockupRight = drawBrandLockup(current, { x: 50, y: 781, size: 22 });
+    let headerName = clean(
       businessName === report.domain ? report.domain : `${businessName} | ${report.domain}`,
     );
+    // Keep a long business name clear of the logo.
+    const headerRoom = 545 - lockupRight - 16;
+    while (headerName.length > 1 && width(headerName, 9) > headerRoom) {
+      headerName = `${headerName.slice(0, -2).trimEnd()}…`;
+    }
     current.drawText(headerName, {
       x: 545 - width(headerName, 9),
       y: 788,

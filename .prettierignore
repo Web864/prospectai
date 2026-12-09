@@ -1,3 +1,6 @@
 # Preserve the supplied design blueprint and handoff verbatim, not application source.
 docs/ProspectAI_Codex_Handoff/
 pnpm-lock.yaml
+
+# Output of `pnpm brand:assets` (long path strings); the generator owns the format.
+**/*.generated.ts

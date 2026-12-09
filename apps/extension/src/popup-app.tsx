@@ -9,6 +9,7 @@ import {
   usageResponseSchema,
 } from '@prospectai/validation';
 import { BrandMark } from './brand-mark';
+import { BrandWordmark } from './brand-wordmark';
 import { apiRequest } from './api-client';
 import { appLink, readApiError } from './api-envelope';
 import { APP_URL } from './config';
@@ -959,9 +960,7 @@ export function PopupApp() {
         <div className="brand">
           <BrandMark className="brand-mark" />
           <span className="brand-text">
-            <span className="brand-name">
-              Prospect<strong>AI</strong>
-            </span>
+            <BrandWordmark className="brand-wordmark" />
             <span className="brand-tagline">Website prospecting</span>
           </span>
         </div>

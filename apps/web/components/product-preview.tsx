@@ -26,9 +26,11 @@ export function ProductPreview() {
   return (
     <div className="product-preview" aria-label="Illustrative ProspectAI analysis workspace">
       <div className="preview-chrome">
-        <div className="preview-brand">
-          <BrandMark size={20} />
-          <strong>ProspectAI</strong>
+        <div className="preview-brand pa-lockup">
+          <BrandMark />
+          <span>
+            Prospect<span className="brand-accent">AI</span>
+          </span>
         </div>
         <div className="preview-toolbar" aria-hidden="true">
           <span>

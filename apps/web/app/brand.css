@@ -1,0 +1,42 @@
+/*
+ * Brand lockup: one wordmark treatment on every surface (brand/brand.mjs and
+ * docs/prospectai-brand-icon-audit.md). Loaded last so it wins over the older per-page rules.
+ *
+ *   - Manrope ExtraBold with the display tracking token, the same as the outlined logo files.
+ *   - "AI" and the signal dot share one color (--pa-brand-signal). The old pages used three
+ *     slightly different teals.
+ *   - The symbol is drawn 1em tall (1.4x Manrope's cap height) with a gap of a third of its
+ *     height, so size a lockup with font-size, never by sizing the symbol in px.
+ */
+:root:root :is(.brand-lockup, .workspace-brand, .v3-logo, .footer-lockup, .pa-lockup) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.33em;
+  font-family: var(--pa-font-display);
+  font-weight: var(--pa-font-weight-bold);
+  letter-spacing: var(--pa-letter-spacing-display);
+  line-height: 1;
+}
+
+:root:root
+  :is(.brand-lockup, .workspace-brand, .v3-logo, .footer-lockup, .pa-lockup)
+  .brand-accent {
+  color: var(--pa-brand-signal);
+}
+
+/* The page link and the symbol body use the theme ink. */
+:root:root .brand-lockup {
+  color: var(--pa-color-ink);
+}
+
+/* The footer is navy in both themes, so it uses the dark-background signal. */
+.footer-lockup {
+  --pa-brand-signal: #27c5aa;
+  color: #fff;
+  font-size: 22px;
+}
+
+/* Product illustrations show the lockup small. */
+.pa-lockup {
+  font-size: 17px;
+}

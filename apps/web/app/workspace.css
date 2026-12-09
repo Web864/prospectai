@@ -50,14 +50,6 @@
   letter-spacing: 0;
 }
 
-.workspace-brand .pa-brand-mark {
-  flex: 0 0 auto;
-}
-
-.workspace-brand .brand-accent {
-  color: #1fc7a7;
-}
-
 .app-shell .workspace-sidebar .workspace-brand {
   min-height: 48px;
   padding: 6px 10px;
@@ -1042,11 +1034,6 @@
 
   .app-shell .mobile-app-bar {
     padding-inline: 12px;
-  }
-
-  .mobile-app-bar .workspace-brand .pa-brand-mark {
-    width: 28px;
-    height: 28px;
   }
 
   .workspace-content {
@@ -3515,13 +3502,6 @@
   font-weight: 800;
 }
 
-.research-shell .workspace-sidebar .workspace-brand .pa-brand-mark {
-  width: 38px;
-  height: 38px;
-  border-radius: 0;
-  box-shadow: none;
-}
-
 .research-shell .workspace-sidebar nav {
   gap: 2px;
   margin-top: 10px;
@@ -4690,11 +4670,6 @@
   .workspace-topbar-brand {
     gap: 8px;
     font-size: var(--pa-font-size-lg);
-  }
-
-  .workspace-topbar-brand .pa-brand-mark {
-    width: 28px;
-    height: 28px;
   }
 
   .workspace-topbar-button,

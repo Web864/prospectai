@@ -72,15 +72,6 @@
   line-height: 1;
 }
 
-.brand-lockup .pa-brand-mark {
-  width: 34px;
-  height: 34px;
-}
-
-.brand-accent {
-  color: var(--home-mint);
-}
-
 .marketing-nav .marketing-links {
   display: flex;
   justify-content: center;
@@ -2792,11 +2783,6 @@
     font-size: 20px;
   }
 
-  .brand-lockup .pa-brand-mark {
-    width: 30px;
-    height: 30px;
-  }
-
   .hero-copy h1 {
     font-size: var(--pa-font-size-display);
     letter-spacing: var(--pa-letter-spacing-display);
@@ -3175,11 +3161,6 @@
 
 .brand-lockup {
   font-size: 21px;
-}
-
-.brand-lockup .pa-brand-mark {
-  width: 32px;
-  height: 32px;
 }
 
 .nav-cta {
@@ -4115,9 +4096,4 @@
   .footer-grid {
     gap: 30px;
   }
-}
-
-/* The footer is navy in both themes, so the brand signal uses the dark-background mint. */
-.footer-brand {
-  --pa-brand-signal: #27c5aa;
 }

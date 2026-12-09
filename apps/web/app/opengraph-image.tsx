@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import { wordmark } from '../lib/brand-wordmark.generated';
 
 export const alt = 'ProspectAI: website audit tool for client prospecting';
 export const size = { width: 1200, height: 630 };
@@ -25,15 +26,7 @@ export default function OpenGraphImage() {
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', width: 620 }}>
-          <div style={{ display: 'flex', alignItems: 'center', fontSize: 34, fontWeight: 800 }}>
-            {/* Brand symbol (brand/brand.mjs), reverse colors for the dark card. */}
-            <svg width="44" height="44" viewBox="6 6 36 36" style={{ marginRight: 16 }}>
-              <rect x="6" y="6" width="12" height="36" rx="3" fill="#ffffff" />
-              <path d="M24 6a18 18 0 0 1 18 18H24z" fill="#ffffff" />
-              <circle cx="36" cy="36" r="6" fill="#27c5aa" />
-            </svg>
-            Prospect<span style={{ color: '#2fd1ae' }}>AI</span>
-          </div>
+          <BrandLockup />
           <div
             style={{
               display: 'flex',
@@ -81,5 +74,33 @@ export default function OpenGraphImage() {
       </div>
     ),
     size,
+  );
+}
+
+/**
+ * Brand lockup for the dark card: symbol and outlined Manrope wordmark (the same paths as
+ * brand/source/prospectai-lockup-reverse.svg). Drawn as paths because the card renders without
+ * the site fonts, so live text would not match the brand wordmark.
+ */
+function BrandLockup() {
+  const symbol = 48; // artwork box, 6..42 in master units
+  const scale = symbol / 1.4 / wordmark.capHeight;
+  const capHeight = wordmark.capHeight * scale;
+  const baseline = (symbol - capHeight) / 2 + capHeight;
+  const textX = symbol + symbol / 3 - wordmark.bounds[0] * scale;
+  const width = Math.ceil(textX + wordmark.bounds[2] * scale);
+  const k = symbol / 36;
+  return (
+    <svg width={width} height={symbol + 14} viewBox={`0 0 ${width} ${symbol + 14}`}>
+      <g transform={`scale(${k}) translate(-6 -6)`}>
+        <rect x="6" y="6" width="12" height="36" rx="3" fill="#ffffff" />
+        <path d="M24 6a18 18 0 0 1 18 18H24z" fill="#ffffff" />
+        <circle cx="36" cy="36" r="6" fill="#27c5aa" />
+      </g>
+      <g transform={`translate(${textX} ${baseline}) scale(${scale})`}>
+        <path d={wordmark.prospect} fill="#eef6f7" />
+        <path d={wordmark.ai} fill="#27c5aa" />
+      </g>
+    </svg>
   );
 }

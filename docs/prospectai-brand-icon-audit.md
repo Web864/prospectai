@@ -1,176 +1,190 @@
 # ProspectAI brand icon audit
 
-Date: 2026-12-09. Scope: brand mark, wordmark, lockup, Chrome extension icon, favicon, web, PDF.
-Not changed: analysis logic, crawler, worker, API, database, auth, billing, queue.
+Date: 2026-12-09. First pass: design and implement the mark (PR #17). Second pass (this revision): critically audit that implementation before it becomes the final brand.
 
-## Brand objective
+Not changed in either pass: analysis logic, crawler, worker, API, database, auth, billing, queue.
 
-Make the icon in a Chrome toolbar recognizable without the word "ProspectAI". The mark must be original, work at 16 px first, and look the same in the extension, the web app and the PDF report.
+**Decision: B, REFINE.** The concept stays. The audit found one real geometry flaw at 16 px and a wordmark that was rendered a different way on almost every surface. Both are fixed in this revision. Details below.
 
-## Existing brand analysis
+## Current design assessment
 
-- Product: a website audit tool for client prospecting (agencies and freelancers). It crawls a prospect's public site, scores it from evidence, finds services to pitch and drafts outreach. Extension: popup + service worker, one click on the active tab.
-- Design system: teal `#079681` (dark theme `#27C5AA`), ink navy `#0B1832`, Manrope for display, DM Sans for body (self-hosted, SIL OFL), one type scale in `apps/web/app/globals.css`. Dark sidebar and footer in both themes.
-- Tone of the existing UI: precise, evidence-first, calm. Not playful, not "futuristic".
+The mark ("Signal P") is three flat shapes on a 48-unit grid: a rounded bar, a quarter disc and a dot.
 
-## Current icon problems
+| Test            | Assessment                                                                                                                                                                                                                                                                                                                                                                            |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Distinctiveness | Strong. The silhouette (a tall bar next to a flat-topped quarter disc, with a dot under the disc) matches none of the marks in the competitive check below. It is not a circle, a letter on a tile, a sparkle or an organic blob.                                                                                                                                                     |
+| Memorability    | Good, not exceptional. The shape is easy to describe ("a bar, a quarter circle and a dot"), which is what makes a mark recallable. It has no story a stranger would guess.                                                                                                                                                                                                            |
+| Concept         | Moderate, and this audit does not oversell it. To a stranger it reads as an abstract P. The "prospect, analysis, opportunity" reading is something the brand explains; the shape does not say it by itself. That is acceptable for a mark meant to be learned, and it does carry one honest idea: a single accent dot among neutral shapes, which matches "one finding that matters". |
+| Simplicity      | Strong. Three primitives, one accent, no gradients, no effects.                                                                                                                                                                                                                                                                                                                       |
+| Geometry        | Intentional. Master edges sit on a 3-unit grid and the gaps are equal (6 units). Measured: the mass sits 6.3% left of the artwork's center and 2.1% above it (a heavy stem balanced by the dot). That is the natural weight of a P and reads as balanced, so it is unchanged.                                                                                                         |
+| Brand maturity  | Looks like a serious B2B product. It is quiet, not loud.                                                                                                                                                                                                                                                                                                                              |
 
-The old mark was a white Manrope "P" on a flat dark-teal square (`brand-mark.png`, 128 px, reused everywhere including the extension).
+Weakness accepted rather than "fixed": ink coverage. At 16 px the mark fills 46% of the canvas, against 77% for a filled rounded-square neighbour and 60% for a filled circle. An open mark will always look lighter in a row of filled icons. "Toolbar analysis" shows why a container is the wrong fix.
 
-1. Generic: a letter on a colored tile is the most common extension icon pattern. Nothing identifies the product.
-2. Wrong at 16 px: the old 16 px file was a hand-pixelled P with color fringing (cyan and sand pixels), visible in the toolbar.
-3. Tile-dependent: without the teal square the P is just a letter, so it cannot sit on Chrome's own toolbar color.
-4. One raster for everything: header, sidebar, footer, PDF and favicon all scaled the same 128 px PNG, with drop shadows and CSS filters added per page.
-5. Contrast: `#06776E` on Chrome's dark toolbar is 2.2:1.
+## Evidence from provided references
 
-## Global research
+The reference images attached to the request did not reach this session. The evidence below uses renders produced from the actual shipped files and committed in `docs/brand/previews/`: `size-ladder.png`, `size-ladder-grayscale.png`, `toolbar-context.png`, `icon-16-pixels.png`, `icon-16-candidates.png`, `system-light.png`, `system-dark.png`, `extension-popup-light-dark.png`, `pdf-header.png`, `web-header-light.png`, `web-header-dark.png`.
 
-Sources read for this decision:
+What was inspected, and what production actually uses:
 
-- Chrome Web Store, "Supplying Images" (developer.chrome.com/docs/webstore/images): 128 px PNG, artwork 96 px with 16 px transparent padding for squarish icons, no baked-in edge, must work on light and dark, avoid large shadows, promo tile avoids text.
-- Creative Bloq, "Why do all AI company logos look the same?": the category converged on spheres, spirals and soft organic blobs, which reads as interchangeable.
-- DEV Community, "What makes a logo work at 16x16 pixels": one distinctive element, bold simple geometry, one or two colors, no gradients, glows or fine detail, start from an SVG master, apply a squint test.
-- Fiverr and Webflow favicon guides (search results): favicons should use the symbol only, never a small wordmark; SVG favicons can follow `prefers-color-scheme`.
+| Asset                                                                                       | Used in production by                                                                                                                 |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/extension/src/icons/icon-{16,24,32,48,128}.png`                                       | `manifest.config.ts` (`icons` and `action.default_icon`); verified in the `dist` and `dist-production` manifests                      |
+| `apps/web/public/favicon.ico` (16/32/48), `brand/favicon.svg`, `brand/apple-touch-icon.png` | `app/layout.tsx` icon metadata                                                                                                        |
+| `apps/web/public/brand/prospectai-logo-512.png`                                             | Organization logo in `components/structured-data.tsx`                                                                                 |
+| `apps/web/public/brand-mark.png`                                                            | Nothing in the code. Kept on purpose: search engines cached this URL as the site logo before this change. It now serves the new tile. |
+| `BrandMark` components (web and extension), `brand-wordmark.generated.ts`                   | Header, sidebar, footer, auth pages, popup, social card, PDF                                                                          |
+| `brand/source/*.svg`, `brand/brand.mjs`, `brand/scripts/*`                                  | Editable masters and the generator (`pnpm brand:assets`); not shipped                                                                 |
 
-What I took from it:
+Removed in this revision because nothing referenced them: `public/brand/icon-32.png`, `icon-192.png`, `icon-512.png` (a byte-identical duplicate of `prospectai-logo-512.png`), and four SVG copies in `public/brand/`. A test now fails if an unreferenced file appears in `public/brand/`.
 
-- Avoid: sparkle, orb/blob, swirl, robot, brain, magnifier, bolt, purple-to-blue gradients, letter-in-circle.
-- Keep: three solid primitives, one accent, flat color, the same shape at every size, a dedicated 16 px version.
-- Competitor check (visual, from memory of public marks, not copied): ChatGPT/OpenAI (knot/blossom), Claude (radial burst), Perplexity (angular star/asterisk), Linear (rounded diagonal-stripe circle), Vercel (triangle), Notion (cube with N), Arc (rounded gradient square), sales-tool marks that are a letter on a tile. None combine a vertical bar, a quarter-disc and a dot.
+## 16px analysis
 
-## Concept directions considered
+Method: the shipped `icon-16.png` was dumped as an alpha map and measured.
 
-Each was rendered at 128/48/32/24/16 px on white, black and Chrome toolbar colors during design (throwaway sheets, not committed).
+```
+................
+.:##:..#:::.....        . empty, : partial, # solid
+.####..####::...
+.####..#####::..
+.####..######::.
+.####..#######:.
+.####..#######:.
+.####..#######:.
+.####...........
+.####...........
+.####.....::#::.
+.####.....:###:.
+.####.....#####.
+.####.....:###:.
+.:##:.....::#::.
+................
+```
 
-| Direction            | Idea                                                                                                           | Result                                                                                     |
-| -------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| A. Signal P (chosen) | A bar (the prospect), a quarter-turn sweep (the analysis) and a dot (the opportunity). Together an abstract P. | Strong silhouette at 16 px, three parts survive, reads as a P without drawing one.         |
-| B. Lifted block      | An L-shaped block with a square lifted off its corner (value being extracted).                                 | Clear shape but reads as a generic "layers" or "duplicate" icon.                           |
-| C. Target brackets   | Four corner brackets around a dot (focus on a prospect).                                                       | Falls apart at 16 px (thin brackets), and is the "scan/target" cliché the brief ruled out. |
-| D. Notched tile      | Rounded tile with a notch and a dot.                                                                           | Reads as a notification badge or a tile-with-cutout, no link to prospecting.               |
+Findings, answering the questions in the brief:
 
-## Selected concept: "Signal P"
+- **Silhouette recognizable?** Yes. A tall bar plus a flat-topped quarter disc is readable at 1x and 2x and after a blur (the squint test in `icon-16-candidates.png`).
+- **Does the internal shape disappear?** No, with one defect (below).
+- **Does the dot remain visible?** Yes. It is a 5 px disc. In the toolbar version it is the same color as the bars, so it is carried by shape, not color.
+- **Visually noisy?** No. 129 pixels in total, 32 of them partial, all on curves.
+- **Generic tiny symbol?** No. The open silhouette is the least generic thing in a toolbar of tiles and circles.
 
-Three solid shapes on a 48-unit grid (artwork spans 6 to 42):
+**Defect found and fixed.** The first version of this icon had a 1 px channel between the sweep and the dot but a 2 px channel between the stem and the sweep, so the dot sat visibly closer to the sweep than the sweep to the stem. The first revision of this document said the 16 px version kept 2 px gaps; that was wrong for the vertical channel. Fix: the 16 px sweep is now a quarter ellipse 8 px wide and 7 px tall (one pixel shorter than the master's quarter circle), so every channel is at least 2 px. Measured after the fix: stem to sweep 2 px, sweep to dot 2 px.
 
-- Stem: 12 x 36 rounded bar. The prospect, a real business.
-- Sweep: a quarter disc, radius 18. The analysis reading across the site.
-- Signal: a circle, radius 6, in the accent color, set in the gap under the sweep. The opportunity that was found.
+Is one master enough? One master plus one hand-hinted tiny version is sufficient. At 32 px one unit is 2/3 px, so every 3-unit edge is exactly 2 px; at 48 and 128 px edges also land on whole pixels, and the only soft pixels are on curves (16%, 9% and 4% of ink pixels at 32, 48 and 128). At 24 px the straight edges land on whole pixels; the dot becomes a 6 px squarish disc, which is how any circle of that size renders, and it still reads as a dot. A medium-size variant would not change recognition, so none was made. 16 px is the only size where the master would lose a channel (it would shrink the artwork to 12 px), which is why it is separate.
 
-The stem and the sweep form the shoulder of a P; the dot sits where a P's bowl would close, so the letter is implied by negative space rather than drawn. The signal is the only accent color, which is also the product promise: one finding that matters.
+## Toolbar analysis
 
-## Why it was selected
+`toolbar-context.png` places the actual 16 px and 32 px files among four neutral placeholder icons (generic shapes, not real products) on light and dark toolbar colors at 1x and 2x.
 
-Scored against the ten criteria in the brief (1 to 5; my own judgment, not user-tested):
+- It reads as a distinct object. The neighbours are filled shapes; this is the only one with a cut silhouette.
+- It is lighter than its neighbours (46% ink against 60 to 77%). That is a property of open marks, not a defect to hide.
 
-| Criterion                 | A   | B   | C   | D   |
-| ------------------------- | --- | --- | --- | --- |
-| Recognition at tiny sizes | 5   | 4   | 2   | 4   |
-| Distinctiveness           | 5   | 3   | 2   | 3   |
-| Memorability              | 4   | 3   | 3   | 2   |
-| Brand relevance           | 4   | 2   | 3   | 1   |
-| Professionalism           | 4   | 4   | 3   | 4   |
-| Toolbar visibility        | 5   | 4   | 2   | 4   |
-| Dark/light                | 5   | 5   | 4   | 5   |
-| Scalability               | 5   | 4   | 2   | 4   |
-| Simplicity                | 5   | 5   | 3   | 5   |
-| Long-term potential       | 4   | 3   | 2   | 2   |
-| Total                     | 46  | 37  | 26  | 34  |
+**Does it need a container?** Tested, and no. `icon-16-candidates.png` renders the same mark inside a navy tile and inside a teal tile at 16 px. A tile forces the glyph down to about 10 px: the dot falls to about 3 px, the sweep turns into a gray smear and the channels close. On a dark toolbar the navy tile also almost disappears (1.46:1) and the white glyph floats in a dark blob. A tile would also bring back the "letter on a rounded square" look the first pass set out to avoid, and Chrome's guidance is not to add an edge. The open mark wins on legibility.
 
-## Design principles
+## Light/dark analysis
 
-1. Three primitives only: rounded rectangle, quarter disc, circle.
-2. Every master coordinate is a multiple of 3, so the mark lands on whole pixels at 48, 32, 24 and 16 px.
-3. Gaps between parts are at least 6 units (1/8 of the grid) in the master, and 2 px in the hand-hinted 16 px version.
-4. Flat color only. No gradient, glow, shadow or bevel in the mark itself.
-5. The accent appears once.
+Contrast ratios computed from the hex values. Chrome toolbar colors are commonly seen defaults; Chrome themes change them, so treat them as representative, not guaranteed.
 
-## Color strategy
+| Fill                   | White | #F1F3F4 | #E9EEF6  | #35363A | #3C4043 | #202124 |
+| ---------------------- | ----- | ------- | -------- | ------- | ------- | ------- |
+| Toolbar teal `#0A9E88` | 3.36  | 3.01    | **2.88** | 3.60    | 3.12    | 4.80    |
+| Ink `#0B1832`          | 17.63 | 15.84   | 15.14    | 1.46    | 1.68    | 1.10    |
+| White                  | 1.00  | 1.11    | 1.17     | 12.07   | 10.47   | 16.10   |
 
-| Use                        | Body                  | Signal         | Notes                                              |
-| -------------------------- | --------------------- | -------------- | -------------------------------------------------- |
-| Primary, light backgrounds | ink `#0B1832`         | teal `#079681` | existing `--pa-color-ink` and `--pa-color-primary` |
-| Reverse, dark backgrounds  | white `#FFFFFF`       | mint `#27C5AA` | existing dark-theme primary                        |
-| Toolbar/extension icon     | `#0A9E88` (all parts) | same           | single theme-neutral color                         |
-| Monochrome                 | black or white        | same           | all three shapes one color                         |
+- A single toolbar color cannot clear 3:1 on both the lightest blue-tinted light toolbar and the lightest dark toolbar. The best compromise color lands near 2.95:1 on both extremes, so the current `#0A9E88` was kept rather than shifted. It is 3.0 to 4.8 on every toolbar in the table except the blue-tinted `#E9EEF6` (2.88). This is the one place the icon can fall just below the 3:1 guideline, and it is a remaining risk, not a pass.
+- Ink and white are not used on the toolbar for exactly this reason: each disappears on the opposite theme.
+- On the web, the stem and sweep follow `currentColor` and the dot follows `--pa-brand-signal`, so the symbol is ink and teal on light, light ink and mint on dark, and white and mint on the always-navy sidebar and footer.
+- Grayscale (`size-ladder-grayscale.png`) and one-color black and white (`size-ladder.png`) both keep the silhouette, since nothing relies on hue.
 
-The toolbar color was chosen by contrast, not taste. `#0A9E88` measures 3.36:1 on white, 3.01:1 on Chrome's light toolbar `#F1F3F4`, 3.60:1 on the dark toolbar `#35363A` and 3.12:1 on `#3C4043` (WCAG 1.4.11 asks for 3:1 for graphics). The existing `#06776E` would be 2.2:1 on dark. In the toolbar the dot is not a second color, because at 16 px a teal dot beside ink or white bars drops contrast in one of the two themes; shape carries the "signal" instead. On web, the stem and sweep follow `currentColor` and the dot follows `--pa-brand-signal`, so the mark swaps with the theme without separate files.
+## Wordmark analysis
 
-## Typography / wordmark
+The wordmark source is Manrope ExtraBold, outlined with real kerning at -0.03em tracking (`brand/scripts/outline-wordmark.py`). Typeface, weight, tracking and the "AI" accent are right for the brand: readable, geometric, matching the product's display face. "AI" is set apart by color only, with the same weight, size and spacing, so it reads as part of the name rather than a decorative suffix.
 
-Yes, a wordmark is worthwhile for the lockup, header and PDF; it is not used in the favicon or toolbar.
+The audit's finding is that the wordmark was **not applied consistently**. Measured on the pages and in the code before this revision (symbol height divided by the typeface's cap height; the logo files use 1.4):
 
-- Typeface: Manrope ExtraBold (800), the product's existing display face, SIL OFL 1.1, so there is no licensing issue and no font substitution.
-- Outlined to paths by `brand/scripts/outline-wordmark.py` with HarfBuzz kerning, tracking -0.03em, no distortion. Outlining means the logo files do not depend on the font being installed.
-- "AI" carries the signal color, as it already did in the product header.
-- Lockup: symbol height is 1.4 x cap height, gap is one third of the symbol height, cap height centered on the symbol.
-- The icon and wordmark each work alone.
+| Surface                             | Typeface and weight                          | Tracking | "AI" color    | Symbol / cap height |
+| ----------------------------------- | -------------------------------------------- | -------- | ------------- | ------------------- |
+| Marketing header (all public pages) | Manrope 800                                  | none     | `#098568`     | 1.39                |
+| Login and signup                    | **DM Sans 800**                              | none     | **`#13A68D`** | 1.39                |
+| Footer                              | **DM Sans bold, one color, no accent**       | none     | none          | **about 2.3**       |
+| Workspace sidebar                   | Manrope 800                                  | none     | `#31C5A5`     | **1.6**             |
+| Extension popup                     | **system Inter or Segoe 700, "AI" at 900**   | -0.01em  | `#079681`     | **about 2.2**       |
+| PDF report                          | **Noto Sans Bold**                           | none     | `#007566`     | **about 2.2**       |
+| Social card                         | **default sans-serif, text only, no symbol** | none     | `#2FD1AE`     | none                |
+| Logo files                          | Manrope 800 outlined                         | -0.03em  | `#079681`     | 1.4                 |
 
-## Chrome extension icon strategy
+Fix applied:
 
-- `manifest.icons`: 16, 32, 48, 128. `action.default_icon`: 16, 24, 32 (added, so 1.5x displays get a native 24 px instead of a resampled 32).
-- 16 px is a separate hand-hinted drawing (14 of 16 px used, edges on the pixel grid), not a downscale of the master.
-- 24, 32, 48, 128 are rendered from the master SVG at their final size. 128 px has 96 px of artwork and 16 px of transparent padding, matching the store guideline. RGBA, no frame, no shadow.
-- Popup: the header and the "Ready to analyze" hero now draw the same symbol inline (theme-aware) instead of loading a PNG, and the old gradient tile behind it was removed. The "AI" in the header wordmark uses the signal color instead of a teal-to-blue gradient.
+- `apps/web/app/brand.css` (loaded last) gives every web lockup the same treatment: Manrope, ExtraBold, display tracking token, one "AI" color shared with the dot (`--pa-brand-signal`), symbol exactly 1em (1.4 x cap height) and a gap of a third of the symbol. The auth pages, footer, sidebar and both product illustrations now use it. After the change, all 12 public and auth routes at 1440 px and 390 px measure Manrope 800, -0.03em, `#079681`, ratio 1.39. The old per-page rules that sized the symbol in px (19 rules) never took effect, because the component sets the size inline, so they were deleted rather than left misleading.
+- The extension popup, PDF header and social card now draw the outlined wordmark paths, generated into `*.generated.ts` from the same source as the logo files, so they cannot drift. Tests compare the generated paths with `brand/source/wordmark-paths.json`.
+- Logotypes are exempt from the WCAG contrast minimum anyway, and the live "AI" is 800 weight at 21 px or more on the web (WCAG "large text"), where `#079681` on white is 3.69:1, above the 3:1 large-text floor.
 
-## Small-size analysis
+## Extension branding analysis
 
-- Pixel-level view of the 16 px file: `docs/brand/previews/icon-16-pixels.png` (12x nearest-neighbour).
-- Size ladder 128/64/48/32/24/16 on white, black, Chrome light, Chrome dark, mono: `size-ladder.png`. Grayscale: `size-ladder-grayscale.png`.
-- Squint test: at 16 px the silhouette is a tall bar, a quarter disc and a dot. The bar plus the disc's flat top edge is a consistent outline, so it holds up when blurred. The dot is the first detail to soften; losing it still leaves a recognizable mark.
-- Blind recognition: the silhouette (bar + quarter disc) is not shared by any of the competitor marks listed above. This is my judgment from a visual comparison, not a user test.
-- Visual competition: `toolbar-context.png` places it among four neutral placeholder extension icons (generic shapes, not real products) in light and dark Chrome at 1x and 2x. It is the only one with an open, cut silhouette, and it is not louder than its neighbours.
+`extension-popup-light-dark.png` shows the popup header and hero in both themes.
 
-## Light/dark versions
+- The symbol is 26 px beside a two-line text block (name over tagline), so it spans both lines. That is deliberately larger than the 1.4 x cap ratio of the horizontal lockup. It works as a stacked lockup with a descriptor and does not dominate the 640 px popup.
+- The name is now the outlined brand wordmark (cap height 12 px), so the extension header matches the web header instead of using whatever system font is installed.
+- The hero uses the same symbol at 34 px with no gradient tile behind it.
+- Light and dark switch the stem color and the signal color together, from the same tokens the web uses.
 
-Delivered as separate artwork, not inversion: `prospectai-symbol.svg` (ink + teal), `-reverse.svg` (white + mint), `-solid.svg` (toolbar teal), `-mono-black.svg`, `-mono-white.svg`, and the app tile (ink tile, white body, mint signal) for apple-touch-icon and PWA sizes. The SVG favicon adapts via `prefers-color-scheme`.
+## Competitive research
 
-## Files changed
+Sources: Creative Bloq and other design-press coverage of the AI-logo convergence on spheres, spirals and organic shapes; the Chrome Web Store image guidelines; Cognism's and Apollo.io's published rebrand notes. Those two pages discuss repositioning and a more cohesive identity but do not describe the marks, so no claim about those marks is made.
 
-Brand source: `brand/brand.mjs` (geometry and colors), `brand/scripts/build-brand-assets.mjs` (generator, `pnpm brand:assets`), `brand/scripts/outline-wordmark.py`, `brand/source/*.svg`, `brand/source/wordmark-paths.json`.
+Visual comparison: monochrome marks from the open-source Simple Icons set (HubSpot, Semrush, Similarweb, Wappalyzer, Perplexity, Claude, Linear, Vercel, Notion, Product Hunt, Pinterest, PayPal, Intercom, Stripe) were rendered at 72 px and 16 px next to the mark. The comparison sheet is for internal review only and is deliberately **not** committed, because it reproduces third-party trademarks. Not rendered, because no clean source was available: Apollo.io, ZoomInfo, Lemlist, Clay, Hunter, Lusha, Seamless.AI and Cognism.
 
-Extension: `manifest.config.ts` (toolbar icon sizes), `src/brand-mark.tsx`, `src/popup-app.tsx`, `src/popup.css`, `src/icons/*.png`, tests `src/brand-mark.test.tsx`, `src/icons.test.ts`.
+Findings:
 
-Web: `components/brand-mark.tsx` (+ test), `site-shell`, `app-shell`, `admin-top`, `how-it-works-page`, `product-preview` (replace `<Image src="/brand-mark.png">`), CSS (`design-system`, `homepage`, `workspace`, `workspace-redesign`, `phase4`, `reference-marketing`, `theme`, `globals`: selectors moved from `img` to `.pa-brand-mark`, per-page drop shadows and filters removed), `app/layout.tsx` (icon metadata), `app/opengraph-image.tsx`, `components/structured-data.tsx`, `lib/analysis-pdf-render.ts`, `next.config.ts`, `lib/brand-assets.test.ts`.
+- **Overused:** circle-and-letter (Product Hunt, Pinterest), organic bursts and swirls (the AI-lab pattern), a single bold glyph on a tile, and rounded-square app tiles in toolbars.
+- **Weak at 16 px in the sample:** multi-part or thin-line marks (Perplexity, Notion's cube with an N, HubSpot's sprocket) lose their interior at 16 px.
+- **What is distinctive here:** an open silhouette built from a bar and a quarter disc, with one detached dot. None of the 14 sampled marks share it. The nearest in spirit are the P marks (Product Hunt, Pinterest, PayPal), and they differ completely in silhouette.
+- This is a visual check only. **Requires trademark search/legal review.**
 
-## Assets generated
+## Decision
 
-- `apps/web/public/favicon.ico` (16, 32, 48), `public/brand/favicon.svg` (adaptive), `icon-32/192/512.png`, `apple-touch-icon.png` (180, opaque), `prospectai-logo-512.png`, SVG symbol and lockup in both color modes. `public/brand-mark.png` is kept at the same path (now the new tile) so old links still work.
-- `apps/extension/src/icons/icon-{16,24,32,48,128}.png`.
-- Previews in `docs/brand/previews/`.
-- PDF: the logo is drawn as vector paths with pdf-lib (no embedded bitmap; the PDF no longer needs `brand-mark.png`, so it was removed from `outputFileTracingIncludes`).
+**B, REFINE.**
+
+- Not A (keep as is): the 16 px channel was uneven and the wordmark was rendered inconsistently on most surfaces. Both are demonstrable defects.
+- Not C (redesign): there is no fundamental branding problem. The silhouette is distinctive, survives 16 px, works in one color and in grayscale, and does not resemble any sampled mark. A redesign would be novelty for its own sake.
+
+## Changes made
+
+1. `brand/brand.mjs`: the 16 px sweep is an 8 x 7 quarter ellipse, giving 2 px channels everywhere. Regenerated `icon-16.png`, the 16 px slot in `favicon.ico`, `favicon.svg` and `brand/source/prospectai-symbol-16.svg`.
+2. Wordmark unification (see table): new `apps/web/app/brand.css`; footer, auth pages, sidebar and product illustrations on one lockup; the extension popup, PDF header and social card use generated outlined paths.
+3. PDF header: the wordmark is vector paths (adds about 3.6 KB to a report), and long business names are shortened with an ellipsis so they cannot run into the wider logo.
+4. Removed 19 dead CSS rules and 5 competing `brand-accent` color rules.
+5. Removed 7 unreferenced files from `apps/web/public/brand/` and added a test that keeps that folder to the three referenced files.
+6. `.prettierignore` skips `*.generated.ts` (generator-owned format).
+7. New tests: generated wordmark equals brand source (web and extension), `BrandWordmark` markup, `public/brand` contents.
+
+Corrections to the first revision of this document: the 16 px version did not have 2 px channels in both directions (see 16px analysis), and the claim that the master "lands on whole pixels at 24 px" holds for straight edges only.
+
+## Assets
+
+Editable: `brand/source/` (symbol in ink/teal, reverse, solid toolbar teal, mono black, mono white, 16 px, app tile, wordmark and lockup in both color modes, outlined wordmark data). Generated: extension `icon-{16,24,32,48,128}.png`; web `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `prospectai-logo-512.png`, `brand-mark.png`; `*.generated.ts` wordmark modules. Regenerate everything with `pnpm brand:assets`.
 
 ## Tests
 
-Run on this branch:
+Run after the changes:
 
-- `pnpm format:check`: pass.
-- `pnpm lint`: pass (all packages), plus `eslint brand`.
-- `pnpm typecheck`: pass (after `pnpm prisma:generate`).
-- `pnpm test`: all suites pass, including 10 new tests (BrandMark geometry equals the master SVG in web and extension, manifest icon files exist with declared dimensions and RGBA, favicon.ico sizes, SVG favicon has no external references, metadata icons resolve). Web 147 + new, extension 91 + new.
-- `pnpm build:extension`: pass. `build:extension:production` with placeholder `VITE_APP_URL` and `VITE_API_BASE_URL`: pass, including `verify-release` (manifest icons and `default_icon` present in `dist`).
-- `pnpm --filter @prospectai/web build`: pass.
-- `git diff --check`: clean. No `localhost` strings added to shipped brand files.
-- Served the production web build locally: `/favicon.ico`, `/brand/favicon.svg` and `/brand/apple-touch-icon.png` return 200 with correct content types and are linked from the page head.
-- PDF generation: existing PDF tests pass; a real report was rendered with `pdftoppm` and the header checked.
+- `pnpm format:check`, `pnpm lint` (plus `eslint brand`), `pnpm typecheck`: pass.
+- `pnpm test`: pass (extension 93, web 149, other packages unchanged).
+- `pnpm build:extension` and `pnpm build:extension:production` (placeholder `VITE_APP_URL` and `VITE_API_BASE_URL`; `verify-release` passes): pass. Built manifests reference `icon-16/32/48/128` under `icons` and `icon-16/24/32` under `action.default_icon`; all files exist in `dist` at the declared sizes.
+- `pnpm --filter @prospectai/web build`: pass. The served build returns 200 for `/favicon.ico`, `/brand/favicon.svg`, `/brand/apple-touch-icon.png` and `/opengraph-image` (PNG).
+- Measurement of the shipped 16 px file after the fix: all internal channels at least 2 px.
+- Computed styles on 12 public and auth routes at 1440 and 390 px: Manrope 800, -0.03em, one "AI" color, symbol 1.39 x cap height.
+- `git diff --check`: clean. No new `localhost` strings in shipped brand files.
 
-## Visual verification
+## Remaining verification
 
-Render-based and browser-based, in headless Chromium (Playwright) at 2x, light and dark: marketing header, footer, login, signed-in workspace sidebar, extension popup header and hero (loaded as an unpacked extension), and the PDF header.
+REAL CHROME VISUAL VERIFICATION: NOT AVAILABLE. Headless Chromium has no toolbar. Every toolbar image here is a composite of the shipped 16 and 32 px files on assumed toolbar colors, not a screenshot of Chrome's UI. The extension popup, web pages, PDF header and social card were rendered for real (headless Chromium and `pdftoppm`); the toolbar was not. Still needed:
 
-BROWSER VISUAL VERIFICATION OF THE REAL CHROME TOOLBAR: NOT AVAILABLE. The toolbar images are composites built from the actual 16 and 32 px files on Chrome's documented toolbar colors, not screenshots of Chrome's UI (headless Chromium has no toolbar). Please confirm in a real Chrome window after loading the rebuilt extension.
+1. Load the rebuilt extension in Chrome on a 1x and a 2x display, in light and dark Chrome (including a blue-tinted theme, where the toolbar teal measures 2.88:1), and check the pinned icon and the extensions menu.
+2. Rebuild the store ZIP on `claude/extension-store-release` and refresh its 128 px icon, promo tile and screenshots; they still show the old P.
+3. Trademark search or legal review before wide launch.
 
-Dark-mode finding fixed during verification: the dark theme rule that recolors every link turned the whole lockup teal; `theme.css` now keeps "Prospect" in ink and sets the signal color on "AI" and the dot.
+## Final recommendation
 
-## Remaining recommendations
-
-1. Rebuild the extension ZIP. The icons are inside the package, so the store ZIP on `claude/extension-store-release` must be rebuilt after this merges.
-2. Refresh the store listing: its 128 px icon, the 440x280 promo tile and the two 1280x800 screenshots (`docs/chrome-web-store/`) show the old P and the old popup header. They were not changed here to avoid conflicts with that branch.
-3. Trademark: Requires trademark search/legal review. This audit is a visual similarity check only, not legal clearance.
-4. Real-device check of the 16 px icon in Chrome on 1x and 2x Windows/macOS displays, and in the extensions menu.
-5. Social share card: the Open Graph image now carries the symbol; a dedicated 1200x630 brand card could be designed later.
-6. If the accent ever changes, edit `brand/brand.mjs` and the two CSS custom properties (`--pa-brand-signal`, `--brand-signal`), then run `pnpm brand:assets`.
-
-## Final brand decision
-
-Adopt "Signal P": bar + quarter-turn sweep + signal dot, Manrope ExtraBold wordmark with "AI" in the signal color, ink and teal on light, white and mint on dark, one theme-neutral teal for the toolbar. It replaces the letter-on-tile P everywhere.
+Adopt the refined Signal P as the final brand. Do not add a container, a gradient or any new symbol. Once the real-Chrome check passes, the mark is ready for the store. The icon, wordmark and lockup now come from one source on every surface; change `brand/brand.mjs` and run `pnpm brand:assets` instead of editing assets by hand.
