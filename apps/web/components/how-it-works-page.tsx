@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import {
@@ -20,6 +19,7 @@ import {
 import { AnimatedSection } from './animated-section';
 import { HowItWorksStory } from './how-it-works-story';
 import { prospectWorkflow } from './marketing-views';
+import { BrandMark } from './brand-mark';
 
 const stepIcons = [
   Globe2,
@@ -170,7 +170,7 @@ function WorkflowProductPreview() {
     <div className="how-product-preview" aria-label="Illustrative ProspectAI opportunity view">
       <div className="how-preview-header">
         <span>
-          <Image src="/brand-mark.png" width={26} height={26} alt="" priority /> ProspectAI
+          <BrandMark size={20} /> ProspectAI
         </span>
         <small>Illustrative example</small>
       </div>

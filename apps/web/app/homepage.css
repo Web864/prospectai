@@ -72,7 +72,7 @@
   line-height: 1;
 }
 
-.brand-lockup img {
+.brand-lockup .pa-brand-mark {
   width: 34px;
   height: 34px;
 }
@@ -1597,10 +1597,6 @@
   box-shadow: none;
 }
 
-.brand-lockup img {
-  filter: drop-shadow(0 7px 12px rgb(8 124 112 / 18%));
-}
-
 .homepage {
   background: var(--home-surface);
 }
@@ -2386,10 +2382,6 @@
   gap: 9px;
 }
 
-.footer-brand img {
-  filter: brightness(1.15) saturate(0.9);
-}
-
 .footer-grid a {
   transition:
     color 160ms ease,
@@ -2800,7 +2792,7 @@
     font-size: 20px;
   }
 
-  .brand-lockup img {
+  .brand-lockup .pa-brand-mark {
     width: 30px;
     height: 30px;
   }
@@ -3185,7 +3177,7 @@
   font-size: 21px;
 }
 
-.brand-lockup img {
+.brand-lockup .pa-brand-mark {
   width: 32px;
   height: 32px;
 }
@@ -4123,4 +4115,9 @@
   .footer-grid {
     gap: 30px;
   }
+}
+
+/* The footer is navy in both themes, so the brand signal uses the dark-background mint. */
+.footer-brand {
+  --pa-brand-signal: #27c5aa;
 }

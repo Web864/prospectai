@@ -36,7 +36,13 @@ export const metadata: Metadata = {
   applicationName: siteName,
   openGraph: { type: 'website', siteName, locale: 'en_US' },
   twitter: { card: 'summary_large_image' },
-  icons: { icon: '/brand-mark.png', apple: '/brand-mark.png' },
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '16x16 32x32 48x48' },
+      { url: '/brand/favicon.svg', type: 'image/svg+xml' },
+    ],
+    apple: { url: '/brand/apple-touch-icon.png', sizes: '180x180' },
+  },
   formatDetection: { telephone: false, email: false, address: false },
 };
 

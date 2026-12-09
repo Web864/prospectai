@@ -30,6 +30,8 @@
   --pa-color-muted: #566885;
   --pa-color-subtle: #8190a5;
   --pa-color-primary: #079681;
+  /* Brand mark signal dot (brand/brand.mjs). The stem and sweep follow currentColor. */
+  --pa-brand-signal: #079681;
   --pa-color-primary-dark: #06776e;
   --pa-color-success: #18bd79;
   --pa-color-blue: #258ce8;

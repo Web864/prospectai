@@ -50,10 +50,8 @@
   letter-spacing: 0;
 }
 
-.workspace-brand img {
+.workspace-brand .pa-brand-mark {
   flex: 0 0 auto;
-  border-radius: 7px;
-  box-shadow: 0 6px 18px rgb(3 179 150 / 18%);
 }
 
 .workspace-brand .brand-accent {
@@ -1046,7 +1044,7 @@
     padding-inline: 12px;
   }
 
-  .mobile-app-bar .workspace-brand img {
+  .mobile-app-bar .workspace-brand .pa-brand-mark {
     width: 28px;
     height: 28px;
   }
@@ -3517,7 +3515,7 @@
   font-weight: 800;
 }
 
-.research-shell .workspace-sidebar .workspace-brand img {
+.research-shell .workspace-sidebar .workspace-brand .pa-brand-mark {
   width: 38px;
   height: 38px;
   border-radius: 0;
@@ -4694,7 +4692,7 @@
     font-size: var(--pa-font-size-lg);
   }
 
-  .workspace-topbar-brand img {
+  .workspace-topbar-brand .pa-brand-mark {
     width: 28px;
     height: 28px;
   }

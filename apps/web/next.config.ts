@@ -17,13 +17,13 @@ const nextConfig: NextConfig = {
   ],
   // Trace files from the monorepo root so workspace packages are bundled into serverless functions.
   outputFileTracingRoot: fileURLToPath(new URL('../../', import.meta.url)),
-  // The PDF route reads its font and logo from disk; serverless bundles only include traced files.
+  // The PDF route reads its fonts from disk; serverless bundles only include traced files.
+  // (The logo is drawn as vectors in lib/analysis-pdf-render.ts.)
   outputFileTracingIncludes: {
     '/api/**/*': ['../../node_modules/.pnpm/@prisma+client@*/node_modules/.prisma/client/**'],
     '/api/v1/analyses/[analysisId]/pdf': [
       './public/assets/prospectai/fonts/NotoSans-Regular.ttf',
       './public/assets/prospectai/fonts/NotoSans-Bold.ttf',
-      './public/brand-mark.png',
     ],
   },
   poweredByHeader: false,

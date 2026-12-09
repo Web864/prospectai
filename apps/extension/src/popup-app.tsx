@@ -8,6 +8,7 @@ import {
   guestSessionResponseSchema,
   usageResponseSchema,
 } from '@prospectai/validation';
+import { BrandMark } from './brand-mark';
 import { apiRequest } from './api-client';
 import { appLink, readApiError } from './api-envelope';
 import { APP_URL } from './config';
@@ -46,7 +47,6 @@ import {
   type RegisteredResult,
   Spinner,
 } from './views';
-import brandIconUrl from './icons/icon-48.png';
 import './popup.css';
 
 type GuestSession = typeof guestSessionResponseSchema._output.data;
@@ -714,7 +714,7 @@ export function PopupApp() {
         <div className="state">
           <div className="hero glow-card">
             <div className="hero-orb" aria-hidden="true">
-              <img src={brandIconUrl} alt="" width="34" height="34" />
+              <BrandMark className="brand-mark-hero" />
             </div>
             <div className="hero-copy">
               {heading('Ready to analyze')}
@@ -957,9 +957,7 @@ export function PopupApp() {
       <div className="spotlight" aria-hidden="true" />
       <header className="topbar">
         <div className="brand">
-          <span className="brand-mark">
-            <img src={brandIconUrl} alt="" width="24" height="24" />
-          </span>
+          <BrandMark className="brand-mark" />
           <span className="brand-text">
             <span className="brand-name">
               Prospect<strong>AI</strong>

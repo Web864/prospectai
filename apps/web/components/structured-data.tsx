@@ -22,7 +22,7 @@ export function homepageStructuredData(): JsonLd {
         '@id': organizationId,
         name: siteName,
         url: absoluteUrl('/'),
-        logo: absoluteUrl('/brand-mark.png'),
+        logo: absoluteUrl('/brand/prospectai-logo-512.png'),
       },
       {
         '@type': 'WebSite',
@@ -91,7 +91,7 @@ export function articleStructuredData(input: {
     publisher: {
       '@type': 'Organization',
       name: siteName,
-      logo: { '@type': 'ImageObject', url: absoluteUrl('/brand-mark.png') },
+      logo: { '@type': 'ImageObject', url: absoluteUrl('/brand/prospectai-logo-512.png') },
     },
     keywords: input.tags.join(', '),
   };

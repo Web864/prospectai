@@ -1,5 +1,5 @@
-import Image from 'next/image';
 import Link from 'next/link';
+import { BrandMark } from '../brand-mark';
 
 const links = [
   ['Content', '/admin'],
@@ -10,7 +10,7 @@ export function AdminTop({ email, active }: { email: string; active: string }) {
   return (
     <header className="admin-top">
       <Link className="admin-brand" href="/admin">
-        <Image src="/brand-mark.png" alt="" width={28} height={28} />
+        <BrandMark size={22} />
         Site admin
       </Link>
       <nav aria-label="Admin">

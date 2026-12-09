@@ -42,6 +42,7 @@
   --pa-color-muted: #a6bac0;
   --pa-color-subtle: #80979f;
   --pa-color-primary: #27c5aa;
+  --pa-brand-signal: #27c5aa;
   --pa-color-primary-dark: #159580;
   --pa-color-success: #42d49a;
   --pa-color-blue: #69aef7;
@@ -1515,4 +1516,16 @@
     var(--pa-color-primary) 0 94%,
     var(--pa-color-border-strong) 94% 100%
   );
+}
+
+/*
+ * Brand lockup in dark mode: "Prospect" and the symbol body in light ink, "AI" and the
+ * signal dot in mint (brand/brand.mjs reverse colors). The generic dark link rule above
+ * would otherwise turn the whole lockup teal and flatten the symbol into one color.
+ */
+html:root[data-theme='dark'] .brand-lockup {
+  color: var(--pa-color-ink);
+}
+html:root[data-theme='dark'] .brand-lockup .brand-accent {
+  color: var(--pa-brand-signal);
 }
