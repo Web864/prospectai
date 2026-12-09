@@ -1,3 +1,4 @@
+import { aiStatusForRequest } from '@prospectai/ai';
 import { PostgresAnalysisJobQueue } from '@prospectai/analysis';
 import { apiError, parseJson, requestId } from '@prospectai/api';
 import { normalizePublicUrl } from '@prospectai/crawler';
@@ -49,6 +50,7 @@ export async function POST(request: Request) {
       idempotencyKey,
       allowance: entitlement.limit,
       periodStart: entitlement.periodStart,
+      aiStatus: aiStatusForRequest(request.headers),
     });
     scheduleInlineAnalysis('enqueued');
     return Response.json(

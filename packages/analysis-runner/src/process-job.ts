@@ -1,4 +1,4 @@
-import { OpenAiProvider, analyzeBusiness } from '@prospectai/ai';
+import { AI_SKIPPED_REGION_STATUS, OpenAiProvider, analyzeBusiness } from '@prospectai/ai';
 import {
   PostgresAnalysisJobQueue,
   analyzeSiteEvidence,
@@ -135,12 +135,18 @@ export async function processJob(
       site.pages.map((result) => result.page.title),
       analysis.website.domain,
     );
-    let aiStatus = 'unavailable_not_configured';
+    // The API records 'skipped_region' at enqueue when the provider's terms do not allow AI for
+    // the requester's region (see @prospectai/ai data-policy). Such runs never call the provider.
+    const aiSkippedForRegion = analysis.aiStatus === AI_SKIPPED_REGION_STATUS;
+    let aiStatus = aiSkippedForRegion ? AI_SKIPPED_REGION_STATUS : 'unavailable_not_configured';
     let partial = true;
 
     await reportProgress('ai_processing', 75);
     if (
-      process.env.AI_PROVIDER === 'gemini' ? process.env.GEMINI_API_KEY : process.env.OPENAI_API_KEY
+      !aiSkippedForRegion &&
+      (process.env.AI_PROVIDER === 'gemini'
+        ? process.env.GEMINI_API_KEY
+        : process.env.OPENAI_API_KEY)
     ) {
       try {
         const environment = loadAiEnvironment();

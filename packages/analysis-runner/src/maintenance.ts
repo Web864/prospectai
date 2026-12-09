@@ -28,12 +28,21 @@ export async function runMaintenance(now = new Date()) {
   const authActionTokensDeleted = await prisma.authActionToken.deleteMany({
     where: { OR: [{ expiresAt: { lt: now } }, { usedAt: { not: null } }] },
   });
+  // Contact-form messages (apps/web/lib/support.ts) are kept for one year, as the privacy policy says.
+  const supportRequestsDeleted = await prisma.auditLog.deleteMany({
+    where: {
+      action: 'support.request',
+      resourceType: 'SupportRequest',
+      createdAt: { lt: new Date(now.getTime() - 365 * 24 * 60 * 60_000) },
+    },
+  });
   const result = {
     guestSessionsExpired: expiredSessions.count,
     rawGuestContentPurged: rawContentPurged.count,
     handoffsExpired: expiredHandoffs.count,
     rateLimitBucketsDeleted: rateLimitBucketsDeleted.count,
     expiredAccountActionsDeleted: authActionTokensDeleted.count,
+    supportRequestsDeleted: supportRequestsDeleted.count,
   };
   logger.info('maintenance_completed', result);
   return result;

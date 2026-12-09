@@ -4,6 +4,7 @@ import { BrandMark } from '../brand-mark';
 const links = [
   ['Content', '/admin'],
   ['FAQ and chatbot answers', '/admin/faq'],
+  ['Support requests', '/admin/support'],
 ] as const;
 
 export function AdminTop({ email, active }: { email: string; active: string }) {

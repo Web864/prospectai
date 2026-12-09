@@ -4,6 +4,9 @@ import {
   aiOpportunitySchema,
   aiPitchSchema,
 } from '@prospectai/validation';
+import { redactPersonalData } from './data-policy';
+
+export * from './data-policy';
 
 export interface BusinessAnalysisInput {
   domain: string;
@@ -111,7 +114,8 @@ export class OpenAiProvider implements AIProvider {
             response_format: { type: 'json_object' },
             messages: [
               { role: 'system', content: system },
-              { role: 'user', content: JSON.stringify(payload) },
+              // Contact details are never needed for a summary or pitch: strip them first.
+              { role: 'user', content: redactPersonalData(JSON.stringify(payload)) },
             ],
           }),
           signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),

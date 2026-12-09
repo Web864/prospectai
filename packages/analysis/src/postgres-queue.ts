@@ -104,6 +104,8 @@ export interface ReserveUsageAndEnqueueInput {
 }
 
 export interface ReserveAnalysisInput {
+  /** Recorded on the new analysis so the runner skips AI, e.g. 'skipped_region'. */
+  aiStatus?: string | undefined;
   organizationId: string;
   canonicalUrl: string;
   domain: string;
@@ -115,6 +117,8 @@ export interface ReserveAnalysisInput {
 }
 
 export interface ReserveGuestAnalysisInput {
+  /** Recorded on the new analysis so the runner skips AI, e.g. 'skipped_region'. */
+  aiStatus?: string | undefined;
   organizationId: string;
   guestSessionId: string;
   canonicalUrl: string;
@@ -341,6 +345,7 @@ export class PostgresAnalysisJobQueue {
             organizationId: input.organizationId,
             websiteId: website.id,
             status: 'QUEUED',
+            ...(input.aiStatus ? { aiStatus: input.aiStatus } : {}),
           },
         });
         const job = await transaction.analysisJob.create({
@@ -432,6 +437,7 @@ export class PostgresAnalysisJobQueue {
             guestSessionId: input.guestSessionId,
             websiteId: website.id,
             status: 'QUEUED',
+            ...(input.aiStatus ? { aiStatus: input.aiStatus } : {}),
           },
         });
         const job = await transaction.analysisJob.create({

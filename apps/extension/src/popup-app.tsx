@@ -756,8 +756,10 @@ export function PopupApp() {
             </span>
           </button>
           <p className="fine-print">
-            Only this page’s address is sent to ProspectAI, and only when you click Analyze. Your
-            browsing is never monitored.
+            Only this page’s address is sent to ProspectAI, and only when you click Analyze. Our
+            server reads the site’s public pages and uses Google Gemini for AI text. Your browsing
+            is never monitored.{' '}
+            <ExternalLink href={appLink(APP_URL, '/privacy')}>Privacy</ExternalLink>
           </p>
           {session === 'registered' && usage && (
             <p className="usage" role="status">

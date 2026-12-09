@@ -1,3 +1,4 @@
+import { aiAllowedForCountry, redactPersonalData } from '@prospectai/ai';
 import { loadAiEnvironment } from '@prospectai/config';
 import { AppError } from '@prospectai/shared';
 import { z } from 'zod';
@@ -245,10 +246,12 @@ async function askModel(
         response_format: { type: 'json_object' },
         messages: [
           { role: 'system', content: systemPrompt },
-          ...history.slice(-4).map((turn) => ({ role: turn.role, content: turn.content })),
+          ...history
+            .slice(-4)
+            .map((turn) => ({ role: turn.role, content: redactPersonalData(turn.content) })),
           {
             role: 'user',
-            content: `SOURCES:\n${sources || '(none)'}\n\nVISITOR QUESTION:\n${question}`,
+            content: `SOURCES:\n${sources || '(none)'}\n\nVISITOR QUESTION:\n${redactPersonalData(question)}`,
           },
         ],
       }),
@@ -298,6 +301,8 @@ export async function answerVisitor(
     knowledge?: KnowledgeChunk[];
     fetcher?: Fetcher;
     environment?: NodeJS.ProcessEnv;
+    /** Requester country (ISO alpha-2) from the hosting edge; null when unknown. */
+    country?: string | null;
   } = {},
 ): Promise<AssistantReply> {
   const input = { message: request.message, history: request.history ?? [] };
@@ -309,7 +314,13 @@ export async function answerVisitor(
   if (!passages.length && previous)
     passages = rankKnowledge(`${previous} ${input.message}`, knowledge);
 
-  if (!assistantProviderConfigured(environment)) return extractive(passages);
+  // On the unpaid Gemini tier the provider may not be used for EEA/CH/UK visitors; they get
+  // the extractive answer from published content instead.
+  if (
+    !assistantProviderConfigured(environment) ||
+    !aiAllowedForCountry(options.country ?? null, environment)
+  )
+    return extractive(passages);
   try {
     const { answer, used } = await askModel(
       input.message,
