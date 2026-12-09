@@ -3,7 +3,7 @@
 Package: `prospectai-extension.zip` (version 0.1.0) for `https://prospectai-ysyd.vercel.app`.
 
 ```text
-sha256  54bf57703be273edf54b864dbb42c9ba9056b1a53bb052a0744cd334c9a2a8c9
+sha256  4bc2dc61c8638ef6d2703a362ab102f1fced9cb7883ae8aef75bd0956871cc1d
 ```
 
 Rebuild (a rebuild changes the checksum):
@@ -15,6 +15,10 @@ pnpm --filter @prospectai/extension build:production
 ```
 
 Then zip the contents of `apps/extension/dist-production` (without `.vite/`) so `manifest.json` is at the root.
+
+Store images (Signal P logo): `store-icon-128x128.png` (listing icon, 96px artwork with 16px padding),
+`promo-tile-440x280.png` and two 1280x800 screenshots. Regenerate them after a logo or popup change with
+`apps/extension/scripts/store-assets.cjs` (usage in the file header).
 
 ## Owner decisions needed before submitting for review
 
