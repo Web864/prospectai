@@ -18,7 +18,7 @@ export interface ActionState {
   saved?: boolean;
 }
 
-const fieldErrors = (issues: { path: (string | number)[]; message: string }[]) =>
+const fieldErrors = (issues: { path: PropertyKey[]; message: string }[]) =>
   Object.fromEntries(issues.map((issue) => [String(issue.path[0] ?? 'form'), issue.message]));
 
 function revalidatePublic(kind: 'BLOG_POST' | 'LANDING_PAGE', slug?: string) {
