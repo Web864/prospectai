@@ -22,8 +22,9 @@ find . -path ./.vite -prune -o -type f -print | sort | sed 's#^\./##' | zip -X -
 `manifest.json` must be at the root of the ZIP and `.vite/` must not be included.
 
 Store images (Signal P logo, all 24-bit PNG without alpha except the icon): `store-icon-128x128.png` (96px
-artwork with 16px padding), `promo-tile-440x280.png`, and three 1280x800 screenshots. Screenshots 1 and 2 are real
-popup captures kept in `source/`; regenerate with `apps/extension/scripts/store-assets.cjs`.
+artwork with 16px padding), `promo-tile-440x280.png`, and two 1280x800 screenshots made from real popup captures
+kept in `source/`. The repository's screenshot 3 uses a mocked analysis response. Use a capture from a real
+analysis if adding a result screenshot to the listing.
 
 ## Store listing tab
 
@@ -59,8 +60,7 @@ popup captures kept in `source/`; regenerate with `apps/extension/scripts/store-
   > in your browser. Full details: https://prospectai-ysyd.vercel.app/privacy
 
 - **Icon:** `store-icon-128x128.png`
-- **Screenshots (1280x800):** `screenshot-1-ready-light-1280x800.png`, `screenshot-2-ready-dark-1280x800.png`,
-  `screenshot-3-result-1280x800.png`
+- **Screenshots (1280x800):** `screenshot-1-ready-light-1280x800.png`, `screenshot-2-ready-dark-1280x800.png`
 - **Small promo tile (440x280):** `promo-tile-440x280.png`
 - **Official URL:** optional; leave empty (it needs a site verified in Google Search Console).
 - **Homepage URL:** https://prospectai-ysyd.vercel.app
