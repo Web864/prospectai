@@ -17,7 +17,8 @@ pnpm --filter @prospectai/extension build:production
 Then zip the contents of `apps/extension/dist-production` (without `.vite/`) so `manifest.json` is at the root.
 
 Store images (Signal P logo): `store-icon-128x128.png` (listing icon, 96px artwork with 16px padding),
-`promo-tile-440x280.png` and two 1280x800 screenshots. Regenerate them after a logo or popup change with
+`promo-tile-440x280.png` and three 1280x800 screenshots (24-bit PNG, no alpha). Screenshots 1 and 2 use real popup
+captures kept in `source/`. Regenerate them after a logo or popup change with
 `apps/extension/scripts/store-assets.cjs` (usage in the file header).
 
 ## Owner decisions needed before submitting for review
@@ -65,7 +66,8 @@ Store images (Signal P logo): `store-icon-128x128.png` (listing icon, 96px artwo
   > to ProspectAI only when you click Analyze. It does not track browsing or read page content in your browser.
 
 - **Icon:** 128x128 from the package
-- **Screenshots (1280x800):** `screenshot-1-ready-1280x800.png`, `screenshot-2-result-1280x800.png`
+- **Screenshots (1280x800):** `screenshot-1-ready-light-1280x800.png`, `screenshot-2-ready-dark-1280x800.png`,
+  `screenshot-3-result-1280x800.png` (upload in this order)
 - **Small promo tile (440x280):** `promo-tile-440x280.png`
 - **Homepage URL:** https://prospectai-ysyd.vercel.app
 - **Support URL:** https://prospectai-ysyd.vercel.app/contact (only after decision 1)
