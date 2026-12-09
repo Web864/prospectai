@@ -10,6 +10,8 @@ export function analysisLimitations(status: string, aiStatus: string | null): st
       'AI analysis was unavailable because the AI provider was temporarily overloaded. Re-analyze to try again.',
     unavailable_network: 'AI analysis could not reach the AI provider.',
     unavailable_provider: 'The AI provider returned an error, so AI analysis was not included.',
+    skipped_region:
+      'AI summaries are not yet available in your region (EEA, Switzerland and the UK), so this report uses evidence and rule-based scoring only.',
   };
   return [
     reasons[aiStatus ?? ''] ?? 'AI analysis was unavailable for this run.',

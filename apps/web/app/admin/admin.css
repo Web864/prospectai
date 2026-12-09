@@ -380,3 +380,49 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.admin-support-list {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  list-style: none;
+}
+.admin-support-item {
+  display: grid;
+  gap: 8px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--pa-color-surface);
+}
+.admin-support-item[data-status='resolved'] {
+  opacity: 0.7;
+}
+.admin-support-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: baseline;
+  font-size: var(--pa-font-size-sm);
+  color: var(--pa-color-text-muted, inherit);
+}
+.admin-support-meta strong {
+  font-size: var(--pa-font-size-md);
+  font-weight: var(--pa-font-weight-semibold);
+  color: var(--ink);
+}
+.admin-support-status {
+  text-transform: capitalize;
+  font-weight: var(--pa-font-weight-medium);
+}
+.admin-support-from,
+.admin-support-message {
+  margin: 0;
+}
+.admin-support-message {
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+.admin-support-item form {
+  justify-self: start;
+}

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { supportEmail } from '../lib/support';
+import { SupportForm } from './support-form';
 
 export function ContactPage() {
   const email = supportEmail();
@@ -7,17 +8,14 @@ export function ContactPage() {
     <main className="page legal">
       <h1>Contact ProspectAI</h1>
       <p>
-        Questions about the product, a problem with an analysis, billing, or a privacy request: we
-        read every message.
+        Questions about the product, a problem with an analysis, billing, or a privacy request
+        (access, correction or deletion of your data): send us a message and we will reply by email.
       </p>
-      {email ? (
+      <SupportForm />
+      {email && (
         <p>
-          <a className="button button-primary" href={`mailto:${email}`}>
-            Email {email}
-          </a>
+          You can also email <a href={`mailto:${email}`}>{email}</a>.
         </p>
-      ) : (
-        <p>The support address has not been configured for this deployment yet.</p>
       )}
       <h2>Before you write</h2>
       <ul>
@@ -27,7 +25,10 @@ export function ContactPage() {
         <li>
           For billing changes and cancellation, the billing portal in your workspace is fastest.
         </li>
-        <li>For account or data deletion requests, write from the email address on the account.</li>
+        <li>
+          For account or data deletion, use the email address on the account so we can confirm the
+          request.
+        </li>
       </ul>
       <p>
         Looking for answers first? See the <Link href="/faq">FAQ</Link> or{' '}

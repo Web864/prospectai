@@ -1,3 +1,4 @@
+import { requestCountry } from '@prospectai/ai';
 import { apiError, parseJson, requestId } from '@prospectai/api';
 import { AppError } from '@prospectai/shared';
 import { enforceRateLimit } from '../../../../lib/rate-limit';
@@ -26,7 +27,7 @@ export async function POST(request: Request) {
     await enforceRateLimit(request, 'site.assistant.visitor', 12, 10 * 60_000);
     await enforceRateLimit(request, 'site.assistant.global', 2_000, 24 * 60 * 60_000, 'global');
     const input = await parseJson(request, assistantRequestSchema);
-    const reply = await answerVisitor(input);
+    const reply = await answerVisitor(input, { country: requestCountry(request.headers) });
     return Response.json(
       { data: reply },
       { headers: { 'Cache-Control': 'private, no-store', 'X-Request-Id': id } },

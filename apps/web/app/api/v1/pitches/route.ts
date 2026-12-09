@@ -1,4 +1,9 @@
-import { OpenAiProvider, generateValidatedPitch } from '@prospectai/ai';
+import {
+  OpenAiProvider,
+  aiAllowedForCountry,
+  generateValidatedPitch,
+  requestCountry,
+} from '@prospectai/ai';
 import { apiError, parseJson, requestId } from '@prospectai/api';
 import { loadAiEnvironment } from '@prospectai/config';
 import { prisma } from '@prospectai/database';
@@ -45,6 +50,13 @@ export async function POST(request: Request) {
         'AI_UNAVAILABLE',
         'Pitch generation requires a configured AI provider.',
         503,
+      );
+    if (!aiAllowedForCountry(requestCountry(request.headers)))
+      throw new AppError(
+        'AI_UNAVAILABLE',
+        'AI pitch drafts are not yet available in your region (EEA, Switzerland and the UK).',
+        503,
+        { reason: 'region' },
       );
     const input = await parseJson(request, pitchCreateSchema);
     const format = input.format ?? 'cold_email';

@@ -4,6 +4,7 @@ import { loadAuthEnvironment } from '@prospectai/config';
 import { prisma } from '@prospectai/database';
 import { AppError } from '@prospectai/shared';
 import { writeAudit } from '../../../../../../../lib/audit';
+import { assertAllowedExtensionRedirect } from '../../../../../../../lib/extension-redirect';
 import { requireRequestActor } from '../../../../../../../lib/request-actor';
 
 export async function POST(request: Request, context: { params: Promise<{ requestId: string }> }) {
@@ -25,6 +26,9 @@ export async function POST(request: Request, context: { params: Promise<{ reques
       });
       throw new AppError('AUTH_HANDOFF_EXPIRED', 'Authorization request expired.', 401);
     }
+    // Checked again here: the allowlist may have changed since the request was created, and
+    // this is the step that releases a code to the redirect.
+    assertAllowedExtensionRedirect(authorization.redirectUri);
     await prisma.extensionAuthorizationRequest.update({
       where: { id: authorization.id },
       data: {
