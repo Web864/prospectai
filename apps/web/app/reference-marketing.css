@@ -20,7 +20,7 @@ body:has(.reference-page) .brand-lockup {
   font-size: 31px;
 }
 
-body:has(.reference-page) .brand-lockup img {
+body:has(.reference-page) .brand-lockup .pa-brand-mark {
   width: 54px;
   height: 54px;
 }
@@ -810,7 +810,7 @@ body:has(.reference-page) .nav-cta {
     font-size: 26px;
   }
 
-  body:has(.reference-page) .brand-lockup img {
+  body:has(.reference-page) .brand-lockup .pa-brand-mark {
     width: 46px;
     height: 46px;
   }
@@ -867,7 +867,7 @@ body:has(.reference-page) .nav-cta {
     font-size: 23px;
   }
 
-  body:has(.reference-page) .brand-lockup img {
+  body:has(.reference-page) .brand-lockup .pa-brand-mark {
     width: 34px;
     height: 34px;
   }
@@ -1131,7 +1131,7 @@ body:has(.reference-resources) .brand-lockup {
   letter-spacing: -0.7px;
 }
 
-body:has(.reference-resources) .brand-lockup img {
+body:has(.reference-resources) .brand-lockup .pa-brand-mark {
   width: 54px;
   height: 54px;
 }
@@ -1376,7 +1376,7 @@ body:has(.reference-resources) .nav-cta {
     font-size: 24px;
   }
 
-  body:has(.reference-resources) .brand-lockup img {
+  body:has(.reference-resources) .brand-lockup .pa-brand-mark {
     width: 38px;
     height: 38px;
   }
@@ -1494,8 +1494,8 @@ body:has(.reference-resources) .brand-lockup {
   letter-spacing: 0;
 }
 
-body:has(.reference-page) .brand-lockup img,
-body:has(.reference-resources) .brand-lockup img {
+body:has(.reference-page) .brand-lockup .pa-brand-mark,
+body:has(.reference-resources) .brand-lockup .pa-brand-mark {
   width: 54px;
   height: 54px;
 }
@@ -1534,8 +1534,8 @@ body:has(.reference-resources) .nav-cta {
     font-size: 26px;
   }
 
-  body:has(.reference-page) .brand-lockup img,
-  body:has(.reference-resources) .brand-lockup img {
+  body:has(.reference-page) .brand-lockup .pa-brand-mark,
+  body:has(.reference-resources) .brand-lockup .pa-brand-mark {
     width: 46px;
     height: 46px;
   }
@@ -1576,8 +1576,8 @@ body:has(.reference-resources) .nav-cta {
     font-size: 23px;
   }
 
-  body:has(.reference-page) .brand-lockup img,
-  body:has(.reference-resources) .brand-lockup img {
+  body:has(.reference-page) .brand-lockup .pa-brand-mark,
+  body:has(.reference-resources) .brand-lockup .pa-brand-mark {
     width: 34px;
     height: 34px;
   }

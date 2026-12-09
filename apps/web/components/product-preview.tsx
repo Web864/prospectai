@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import {
   ArrowUpRight,
   CheckCircle2,
@@ -9,6 +8,7 @@ import {
   Share2,
   Target,
 } from 'lucide-react';
+import { BrandMark } from './brand-mark';
 
 const findings = [
   ['Modern, but missing key pages', 'Content and conversion signal'],
@@ -27,7 +27,7 @@ export function ProductPreview() {
     <div className="product-preview" aria-label="Illustrative ProspectAI analysis workspace">
       <div className="preview-chrome">
         <div className="preview-brand">
-          <Image src="/brand-mark.png" alt="" width={24} height={24} priority />
+          <BrandMark size={20} />
           <strong>ProspectAI</strong>
         </div>
         <div className="preview-toolbar" aria-hidden="true">

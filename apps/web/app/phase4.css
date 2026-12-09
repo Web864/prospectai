@@ -379,7 +379,7 @@ textarea:focus-visible {
   width: min(540px, 100%);
   font-size: 24px;
 }
-.form-wrap > .brand-lockup img {
+.form-wrap > .brand-lockup .pa-brand-mark {
   width: 40px;
   height: 40px;
 }

@@ -845,9 +845,11 @@
 .app-shell.v3-app .v3-logo {
   min-height: 0;
   color: #fff;
+  /* The sidebar is navy in both themes, so the signal uses the dark-background mint. */
+  --pa-brand-signal: #27c5aa;
   flex-shrink: 0;
 }
-.app-shell.v3-app .v3-logo img {
+.app-shell.v3-app .v3-logo .pa-brand-mark {
   width: 34px;
   height: 34px;
   box-shadow: none;

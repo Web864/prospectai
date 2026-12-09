@@ -24,6 +24,31 @@ const rule = rgb(0.85, 0.89, 0.9);
 const panel = rgb(0.95, 0.97, 0.97);
 const white = rgb(1, 1, 1);
 const amber = rgb(0.72, 0.47, 0);
+// Brand mark colors (brand/brand.mjs): ink #0B1832 body, teal #079681 signal.
+const brandInk = rgb(11 / 255, 24 / 255, 50 / 255);
+const brandSignal = rgb(7 / 255, 150 / 255, 129 / 255);
+
+/**
+ * Draws the ProspectAI symbol as vectors (a few hundred bytes, sharp at any zoom) instead of
+ * embedding a bitmap. Geometry mirrors brand/brand.mjs; (x, y) is the bottom-left corner of the
+ * symbol's 36-unit artwork box in PDF points.
+ */
+function drawBrandMark(page: PDFPage, { x, y, size }: { x: number; y: number; size: number }) {
+  const scale = size / 36;
+  // drawSvgPath uses SVG (y-down) coordinates from its origin, so anchor at the artwork's top-left.
+  const origin = { x: x - 6 * scale, y: y + size + 6 * scale, scale };
+  page.drawSvgPath('M9 6h6a3 3 0 0 1 3 3v30a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z', {
+    ...origin,
+    color: brandInk,
+  });
+  page.drawSvgPath('M24 6a18 18 0 0 1 18 18H24z', { ...origin, color: brandInk });
+  page.drawCircle({
+    x: x + (36 - 6) * scale,
+    y: y + size - (36 - 6) * scale,
+    size: 6 * scale,
+    color: brandSignal,
+  });
+}
 
 const severityRank: Record<string, number> = { CRITICAL: 4, HIGH: 3, MEDIUM: 2, LOW: 1, INFO: 0 };
 const severityColors: Record<string, Color> = {
@@ -104,9 +129,6 @@ export async function renderAnalysisPdf(
       await readFile(join(process.cwd(), 'public/assets/prospectai/fonts/NotoSans-Bold.ttf')),
     ),
     { subset: true },
-  );
-  const logo = await document.embedPng(
-    new Uint8Array(await readFile(join(process.cwd(), 'public/brand-mark.png'))),
   );
   const businessName = report.companyName?.trim() || report.domain;
   document.setTitle(
@@ -765,8 +787,15 @@ export async function renderAnalysisPdf(
   const pageList = document.getPages();
   for (const [index, current] of pageList.entries()) {
     current.drawRectangle({ x: 0, y: PAGE[1] - 6, width: PAGE[0], height: 6, color: teal });
-    current.drawImage(logo, { x: 50, y: 781, width: 22, height: 22 });
-    current.drawText('ProspectAI', { x: 80, y: 787, size: 14, font: bold, color: teal });
+    drawBrandMark(current, { x: 50, y: 781, size: 22 });
+    current.drawText('Prospect', { x: 80, y: 787, size: 14, font: bold, color: brandInk });
+    current.drawText('AI', {
+      x: 80 + bold.widthOfTextAtSize('Prospect', 14),
+      y: 787,
+      size: 14,
+      font: bold,
+      color: teal,
+    });
     const headerName = clean(
       businessName === report.domain ? report.domain : `${businessName} | ${report.domain}`,
     );

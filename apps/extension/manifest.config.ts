@@ -24,7 +24,16 @@ export function createManifest(options: {
       'Analyze a prospect’s website in one click: scores, evidence-backed problems and the services you can pitch.',
     minimum_chrome_version: '120',
     homepage_url: options.appUrl,
-    action: { default_popup: 'src/popup.html', default_title: 'ProspectAI: analyze this website' },
+    action: {
+      default_popup: 'src/popup.html',
+      default_title: 'ProspectAI: analyze this website',
+      // Toolbar sizes: 16 is hand-hinted, 24 and 32 cover 1.5x and 2x displays.
+      default_icon: {
+        '16': 'src/icons/icon-16.png',
+        '24': 'src/icons/icon-24.png',
+        '32': 'src/icons/icon-32.png',
+      },
+    },
     background: { service_worker: 'src/service-worker.ts', type: 'module' },
     permissions: ['activeTab', 'storage', 'identity', 'alarms'],
     host_permissions: [`${options.apiOrigin}/*`],

@@ -1,15 +1,15 @@
 import { ArrowRight, Menu } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import { siteAssistantEnabled } from '../lib/site-assistant-flag';
 import { SiteAssistant } from './site-assistant';
 import './prospect-codex-public.css';
+import { BrandMark } from './brand-mark';
 
 function BrandLink() {
   return (
     <Link className="brand brand-lockup" href="/" aria-label="ProspectAI home">
-      <Image src="/brand-mark.png" alt="" width={34} height={34} priority />
+      <BrandMark />
       <span>
         Prospect<span className="brand-accent">AI</span>
       </span>
@@ -89,7 +89,7 @@ export function PublicFooter() {
       <div className="home-container footer-grid">
         <div className="footer-brand">
           <span>
-            <Image src="/brand-mark.png" alt="" width={28} height={28} />
+            <BrandMark size={26} />
             <strong>ProspectAI</strong>
           </span>
           <p>Website audits for client prospecting. Real evidence, real opportunities.</p>

@@ -426,11 +426,10 @@ body .brand-lockup.brand-lockup {
   text-decoration: none;
 }
 
-body .brand-lockup.brand-lockup img {
+body .brand-lockup.brand-lockup .pa-brand-mark {
   width: 42px;
   height: 42px;
   flex: 0 0 auto;
-  filter: drop-shadow(0 5px 9px rgb(3 89 82 / 18%));
 }
 
 body .marketing-nav.marketing-nav .marketing-links {
@@ -543,7 +542,7 @@ body .marketing-nav.marketing-nav .marketing-mobile-menu {
     font-size: 21px;
   }
 
-  body .brand-lockup.brand-lockup img {
+  body .brand-lockup.brand-lockup .pa-brand-mark {
     width: 34px;
     height: 34px;
   }

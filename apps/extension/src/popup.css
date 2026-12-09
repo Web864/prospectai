@@ -14,6 +14,8 @@
   --primary-hover: #055f5b;
   --primary-fg: #ffffff;
   --primary-soft: #e3f4f1;
+  /* Brand mark: body follows --ink, the signal dot uses the brand teal (brand/brand.mjs). */
+  --brand-signal: #079681;
   --success: #0f7a4f;
   --success-soft: #e3f6ee;
   --warning: #8a5a00;
@@ -62,6 +64,7 @@
     --subtle: #80979f;
     --primary: #27c5aa;
     --primary-hover: #4fd6bf;
+    --brand-signal: #27c5aa;
     --primary-fg: #06221f;
     --primary-soft: #123a36;
     --success: #42d49a;
@@ -98,6 +101,7 @@
   --subtle: #80979f;
   --primary: #27c5aa;
   --primary-hover: #4fd6bf;
+  --brand-signal: #27c5aa;
   --primary-fg: #06221f;
   --primary-soft: #123a36;
   --success: #42d49a;
@@ -261,14 +265,10 @@ textarea {
 }
 
 .brand-mark {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--primary-soft), var(--surface));
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow);
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: var(--ink);
 }
 
 .brand-text {
@@ -284,10 +284,7 @@ textarea {
 }
 
 .brand-name strong {
-  background: linear-gradient(120deg, var(--primary), var(--accent));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--brand-signal);
 }
 
 .brand-tagline {
@@ -722,7 +719,10 @@ p {
   }
 }
 
-.hero-orb img {
+.hero-orb .brand-mark-hero {
+  width: 34px;
+  height: 34px;
+  color: var(--ink);
   animation: float 4s ease-in-out infinite;
 }
 

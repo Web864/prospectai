@@ -25,7 +25,13 @@ export default function OpenGraphImage() {
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', width: 620 }}>
-          <div style={{ display: 'flex', fontSize: 34, fontWeight: 800 }}>
+          <div style={{ display: 'flex', alignItems: 'center', fontSize: 34, fontWeight: 800 }}>
+            {/* Brand symbol (brand/brand.mjs), reverse colors for the dark card. */}
+            <svg width="44" height="44" viewBox="6 6 36 36" style={{ marginRight: 16 }}>
+              <rect x="6" y="6" width="12" height="36" rx="3" fill="#ffffff" />
+              <path d="M24 6a18 18 0 0 1 18 18H24z" fill="#ffffff" />
+              <circle cx="36" cy="36" r="6" fill="#27c5aa" />
+            </svg>
             Prospect<span style={{ color: '#2fd1ae' }}>AI</span>
           </div>
           <div

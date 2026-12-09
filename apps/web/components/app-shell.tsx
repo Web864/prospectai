@@ -17,7 +17,6 @@ import {
   Users,
   Plus,
 } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
@@ -25,6 +24,7 @@ import { applicationNavigation } from './application-navigation';
 import { MobileNavigation } from './mobile-navigation';
 import { AccountSession } from './account-session';
 import './prospect-codex-workspace.css';
+import { BrandMark } from './brand-mark';
 
 function NavigationIcon({ href }: { href: string }) {
   const props = { size: 18, strokeWidth: 1.9, 'aria-hidden': true } as const;
@@ -92,7 +92,7 @@ export function AppShell({
     <div className={`app-shell v3-app${sidebarExpanded ? '' : ' sidebar-collapsed'}`}>
       <aside className="workspace-sidebar v3-side">
         <Link className="brand workspace-brand v3-logo" href="/" aria-label="ProspectAI home">
-          <Image src="/brand-mark.png" alt="" width={34} height={34} priority />
+          <BrandMark size="1.15em" />
           <span>
             Prospect<span className="brand-accent">AI</span>
           </span>
