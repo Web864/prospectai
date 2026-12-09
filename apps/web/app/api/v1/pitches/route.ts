@@ -7,6 +7,9 @@ import { pitchCreateSchema } from '@prospectai/validation';
 import { enforceRateLimit } from '../../../../lib/rate-limit';
 import { requireRequestActor } from '../../../../lib/request-actor';
 
+// Room for the primary model and two fallbacks.
+export const maxDuration = 90;
+
 function evidenceText(value: unknown) {
   if (value && typeof value === 'object' && 'observation' in value)
     return String((value as { observation: unknown }).observation);

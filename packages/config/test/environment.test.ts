@@ -11,7 +11,8 @@ describe('process-scoped environment validation', () => {
     expect(loadAiEnvironment({ AI_PROVIDER: 'gemini', GEMINI_API_KEY: 'test-only' })).toMatchObject(
       {
         OPENAI_API_KEY: 'test-only',
-        OPENAI_MODEL: 'gemini-3.8-flash',
+        OPENAI_MODEL: 'gemini-3.5-flash-lite',
+        AI_FALLBACK_MODELS: ['gemini-3.1-flash-lite', 'gemini-flash-lite-latest'],
         OPENAI_BASE_URL: 'https://generativelanguage.googleapis.com/v1beta/openai/',
       },
     );

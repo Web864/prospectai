@@ -521,14 +521,19 @@ export function PopupApp() {
     if (!opportunity) return;
     setPitch({ status: 'working' });
     try {
-      const response = await apiRequest('/pitches', {
-        method: 'POST',
-        body: JSON.stringify({
-          analysisId: result.id,
-          opportunityId: opportunity.id,
-          format: 'cold_email',
-        }),
-      });
+      const response = await apiRequest(
+        '/pitches',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            analysisId: result.id,
+            opportunityId: opportunity.id,
+            format: 'cold_email',
+          }),
+        },
+        // The server may try up to three AI models at 20 s each before it answers.
+        { timeoutMs: 75_000 },
+      );
       if (response.ok) {
         const body = (await response.json().catch(() => null)) as {
           data?: { content?: unknown };

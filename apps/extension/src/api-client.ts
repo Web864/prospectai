@@ -84,7 +84,7 @@ async function refreshAccessToken(
 export async function apiRequest(
   path: string,
   init: RequestInit = {},
-  options: { binary?: boolean } = {},
+  options: { binary?: boolean; timeoutMs?: number } = {},
 ) {
   const stored = await chrome.storage.local.get([
     'accessToken',
@@ -105,7 +105,7 @@ export async function apiRequest(
     if (!options.binary) headers.set('Content-Type', 'application/json');
     if (token) headers.set('Authorization', `Bearer ${token}`);
     else if (guestToken) headers.set('Authorization', 'Guest ' + guestToken);
-    const timeout = AbortSignal.timeout(20_000);
+    const timeout = AbortSignal.timeout(options.timeoutMs ?? 20_000);
     const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
     let response: Response;
     try {

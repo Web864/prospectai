@@ -1,8 +1,14 @@
 import { after } from 'next/server';
-import { describeDrainError, drainAnalysisQueue } from '@prospectai/analysis-runner';
+import {
+  describeDrainError,
+  drainAnalysisQueue,
+  runMaintenance,
+} from '@prospectai/analysis-runner';
 import { createLogger } from '@prospectai/shared';
 
 const logger = createLogger('inline-analysis');
+const MAINTENANCE_INTERVAL_MS = 60 * 60_000;
+let lastMaintenanceAt = 0;
 
 /**
  * Whether the web app should process analysis jobs itself.
@@ -37,6 +43,15 @@ export function scheduleInlineAnalysis(reason: 'enqueued' | 'poll') {
         logger.info('inline_analysis_drained', { reason, ...result });
     } catch (error) {
       logger.error('inline_analysis_failed', { reason, error: describeDrainError(error) });
+    }
+    // Expiry and raw-content removal normally run in the worker. Without one, run the same pass
+    // here, at most hourly per instance.
+    if (Date.now() - lastMaintenanceAt < MAINTENANCE_INTERVAL_MS) return;
+    lastMaintenanceAt = Date.now();
+    try {
+      await runMaintenance();
+    } catch (error) {
+      logger.error('maintenance_failed', { error: describeDrainError(error) });
     }
   });
   return true;
