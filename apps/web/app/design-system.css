@@ -426,12 +426,6 @@ body .brand-lockup.brand-lockup {
   text-decoration: none;
 }
 
-body .brand-lockup.brand-lockup .pa-brand-mark {
-  width: 42px;
-  height: 42px;
-  flex: 0 0 auto;
-}
-
 body .marketing-nav.marketing-nav .marketing-links {
   display: flex;
   justify-content: center;
@@ -540,11 +534,6 @@ body .marketing-nav.marketing-nav .marketing-mobile-menu {
   body .brand-lockup.brand-lockup {
     gap: 9px;
     font-size: 21px;
-  }
-
-  body .brand-lockup.brand-lockup .pa-brand-mark {
-    width: 34px;
-    height: 34px;
   }
 }
 /* Page-specific action classes retain layout only; visual behavior remains shared. */

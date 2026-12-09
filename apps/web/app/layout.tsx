@@ -17,6 +17,7 @@ import './motion.css';
 import './cursor.css';
 import './auth.css';
 import './analysis-progress.css';
+import './brand.css';
 
 const themeBootstrap = `(() => {
   try {

@@ -88,9 +88,11 @@ export function PublicFooter() {
     <footer className="home-footer">
       <div className="home-container footer-grid">
         <div className="footer-brand">
-          <span>
-            <BrandMark size={26} />
-            <strong>ProspectAI</strong>
+          <span className="footer-lockup">
+            <BrandMark />
+            <span>
+              Prospect<span className="brand-accent">AI</span>
+            </span>
           </span>
           <p>Website audits for client prospecting. Real evidence, real opportunities.</p>
           <small>© {new Date().getFullYear()} ProspectAI. All rights reserved.</small>
