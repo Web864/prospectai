@@ -12,9 +12,13 @@ const databaseSchema = runtimeSchema.extend({
   DATABASE_URL: z
     .string()
     .url()
-    .refine((value) => ['postgres:', 'postgresql:'].includes(new URL(value).protocol), {
-      message: 'DATABASE_URL must use the postgres or postgresql protocol.',
-    }),
+    .refine(
+      (value) =>
+        URL.canParse(value) && ['postgres:', 'postgresql:'].includes(new URL(value).protocol),
+      {
+        message: 'DATABASE_URL must use the postgres or postgresql protocol.',
+      },
+    ),
 });
 
 const workerSchema = databaseSchema.extend({
