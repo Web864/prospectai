@@ -1,5 +1,11 @@
 import { z } from 'zod';
 
+// Shared schemas also run in the extension and web clients under a strict CSP.
+z.config({ jitless: true });
+
+// Preserve the existing API's CUID acceptance for stored IDs under Zod 4.
+const cuid = () => z.string().regex(/^c[^\s-]{8,}$/i, 'Invalid cuid');
+
 export const analysisRequestSchema = z.object({
   url: z.string().trim().url().max(2_048),
   forceRefresh: z.boolean().optional().default(false),
@@ -17,6 +23,7 @@ export const extensionAuthorizationRequestSchema = z.object({
     .string()
     .url()
     .refine((value) => {
+      if (!URL.canParse(value)) return false;
       const url = new URL(value);
       return url.protocol === 'https:' && url.hostname.endsWith('.chromiumapp.org');
     }, 'A Chrome identity redirect URI is required.'),
@@ -47,7 +54,7 @@ export const aiOpportunitySchema = z.object({
   opportunities: z
     .array(
       z.object({
-        findingIds: z.array(z.string().cuid()).min(1),
+        findingIds: z.array(cuid()).min(1).max(30),
         serviceCategory: z.string().min(1).max(80),
         rationale: z.string().min(1).max(800),
         confidence: z.number().min(0).max(1),
@@ -110,7 +117,7 @@ const leadContactSchema = z
   });
 
 export const leadCreateSchema = z.object({
-  analysisId: z.string().cuid().optional(),
+  analysisId: cuid().optional(),
   name: z.string().trim().min(1).max(200).optional(),
   notes: z.string().trim().max(10_000).optional(),
   contacts: z.array(leadContactSchema).max(20).default([]),
@@ -123,9 +130,9 @@ export const leadUpdateSchema = z.object({
 });
 
 export const pitchCreateSchema = z.object({
-  analysisId: z.string().cuid(),
-  leadId: z.string().cuid().optional(),
-  opportunityId: z.string().cuid(),
+  analysisId: cuid(),
+  leadId: cuid().optional(),
+  opportunityId: cuid(),
   format: z.enum(['cold_email', 'dm', 'linkedin', 'proposal', 'follow_up']).default('cold_email'),
 });
 

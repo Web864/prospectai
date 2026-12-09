@@ -1,4 +1,4 @@
-import { apiError, requestId } from '@prospectai/api';
+import { apiError, readBoundedBody, requestId } from '@prospectai/api';
 import { createStripeBillingProvider, type BillingSubscriptionSnapshot } from '@prospectai/billing';
 import { loadBillingEnvironment } from '@prospectai/config';
 import { prisma } from '@prospectai/database';
@@ -25,13 +25,14 @@ export async function POST(request: Request) {
   let event: ReturnType<ReturnType<typeof createStripeBillingProvider>['verifyWebhook']>;
   try {
     environment = loadBillingEnvironment();
-    rawBody = await request.text();
+    rawBody = await readBoundedBody(request, 1024 * 1024);
     provider = createStripeBillingProvider(
       environment.STRIPE_SECRET_KEY,
       environment.STRIPE_WEBHOOK_SECRET,
     );
     event = provider.verifyWebhook(rawBody, signature);
   } catch (error) {
+    if (error instanceof AppError && error.status === 413) return apiError(error, id);
     logger.warn('stripe_webhook_rejected', {
       error: error instanceof Error ? error.name : 'unknown',
       requestId: id,

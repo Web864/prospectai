@@ -11,6 +11,23 @@ export default defineConfig(({ command, mode }) => {
   return {
     envDir: '../..',
     plugins: [
+      {
+        name: 'prospectai-zod-csp',
+        enforce: 'pre',
+        transform(code, id) {
+          // Bake in Zod's documented jitless setting so Rollup can remove the JIT
+          // compiler and its Function constructor probe from the extension bundle.
+          const modulePath = id.replaceAll('\\', '/');
+          const setting = modulePath.endsWith('/zod/v4/core/schemas.js')
+            ? 'core.globalConfig.jitless'
+            : modulePath.endsWith('/zod/v4/core/util.js')
+              ? 'globalConfig.jitless'
+              : null;
+          if (!setting) return;
+          if (!code.includes(setting)) this.error('Review the Zod JIT guard before upgrading Zod.');
+          return { code: code.replaceAll(setting, 'true'), map: null };
+        },
+      },
       react(),
       crx({
         manifest: createManifest({
