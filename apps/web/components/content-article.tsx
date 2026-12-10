@@ -1,8 +1,9 @@
-import { ArrowLeft, ArrowRight, Clock } from 'lucide-react';
+import { ArrowRight, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { renderMarkdown, readingMinutes } from '../lib/markdown';
 import { socialImage } from '../lib/site-metadata';
-import { StructuredData, articleStructuredData, breadcrumbStructuredData } from './structured-data';
+import { Breadcrumbs } from './breadcrumbs';
+import { StructuredData, articleStructuredData } from './structured-data';
 import '../app/content.css';
 
 export interface ArticleData {
@@ -35,9 +36,8 @@ export function ContentArticle({
   return (
     <main className="content-page">
       <StructuredData
-        data={[
-          breadcrumbStructuredData(article.title, path),
-          ...(section.schema === 'post'
+        data={
+          section.schema === 'post'
             ? [
                 articleStructuredData({
                   title: article.title,
@@ -49,17 +49,17 @@ export function ContentArticle({
                   tags: article.tags,
                 }),
               ]
-            : []),
-        ]}
+            : []
+        }
       />
       <div className="content-container article-layout">
         <article>
           <header className="article-head">
-            {section.schema === 'post' && (
-              <Link className="article-back" href={section.path}>
-                <ArrowLeft size={16} aria-hidden="true" /> {section.label}
-              </Link>
-            )}
+            <Breadcrumbs
+              className="article-breadcrumbs"
+              parents={[{ name: section.label, path: section.path }]}
+              current={{ name: article.title, path }}
+            />
             <h1>{article.title}</h1>
             <p className="article-lead">{article.excerpt}</p>
             {section.schema === 'post' && (

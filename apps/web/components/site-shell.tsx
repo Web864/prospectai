@@ -101,6 +101,7 @@ export function PublicFooter() {
           <strong>Product</strong>
           <Link href="/features">Features</Link>
           <Link href="/how-it-works">How it works</Link>
+          <Link href="/chrome-extension">Chrome extension</Link>
           <Link href="/solutions">Solutions</Link>
           <Link href="/pricing">Pricing</Link>
         </nav>

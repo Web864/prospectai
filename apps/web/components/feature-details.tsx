@@ -90,6 +90,11 @@ export function FeatureDetails() {
                 <Icon size={24} aria-hidden="true" />
                 <h3>{title}</h3>
                 <p>{copy}</p>
+                {id === 'chrome-extension' && (
+                  <Link className="ph-textlink" href="/chrome-extension">
+                    About the Chrome extension <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

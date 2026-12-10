@@ -29,18 +29,34 @@ const workflowIcons = [
   UserRoundPlus,
 ];
 
+/**
+ * Public FAQ. Each answer opens with a one-sentence direct answer (the part answer engines quote),
+ * then the detail. Facts must match lib/product-facts.ts and the Chrome extension manifest.
+ */
 export const prospectFaqQuestions = [
   [
     'What is ProspectAI?',
-    'ProspectAI is an AI-powered opportunity intelligence platform that turns public website evidence into service opportunities and grounded outreach ideas.',
+    'ProspectAI is a website audit tool for client prospecting: an AI-powered opportunity intelligence platform that turns public website evidence into service opportunities and grounded outreach ideas. Freelancers, agencies and sales teams use it to decide which businesses to pitch and what to say.',
+  ],
+  [
+    'What does a ProspectAI website audit check?',
+    'It checks technical, SEO, performance, mobile, accessibility, conversion, content and trust signals on a few key public pages of a site. Every finding is recorded with the page and the observation that triggered it; the full list is on the features page.',
   ],
   [
     'What types of businesses can I analyze?',
-    'You can analyze most public business websites across industries, provided the site can be accessed and reviewed from the public web.',
+    'Most public business websites, in any industry, as long as the site can be reached from the public web without a login.',
   ],
   [
     'How does the opportunity scoring work?',
-    'The score combines observable website signals with commercial relevance to help you prioritize prospects without treating every finding as a buying signal.',
+    'The opportunity score is calculated by transparent rules from the findings, weighted by category. It helps you prioritize prospects without treating every finding as a buying signal, and AI does not change the score.',
+  ],
+  [
+    'Is there a ProspectAI Chrome extension?',
+    'Yes. The free ProspectAI Chrome extension audits the business website in your current tab when you click Analyze, without copying URLs. It has no content scripts and reads the tab address only when you open it.',
+  ],
+  [
+    'Does ProspectAI use AI?',
+    'Yes, for writing, not for scoring. Google Gemini drafts business summaries and pitches from public website text with contact details removed, and you review every draft before sending. Findings and scores come from rules.',
   ],
   [
     'Can I use this for multiple industries?',
@@ -48,7 +64,7 @@ export const prospectFaqQuestions = [
   ],
   [
     'Do you offer a free plan?',
-    'Yes. The free plan lets you explore the core workflow and run a limited number of website analyses before upgrading.',
+    'Yes. The free plan includes a monthly allowance of website analyses with no credit card, and you can try a few analyses as a guest before creating an account.',
   ],
 ] as const;
 

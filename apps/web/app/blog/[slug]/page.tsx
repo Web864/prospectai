@@ -23,10 +23,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
   if (!post) notFound();
   return (
     <SiteShell activePath="/blog">
-      <ContentArticle
-        article={post}
-        section={{ label: 'All posts', path: '/blog', schema: 'post' }}
-      />
+      <ContentArticle article={post} section={{ label: 'Blog', path: '/blog', schema: 'post' }} />
     </SiteShell>
   );
 }

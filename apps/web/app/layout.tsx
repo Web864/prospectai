@@ -45,6 +45,15 @@ export const metadata: Metadata = {
     apple: { url: '/brand/apple-touch-icon.png', sizes: '180x180' },
   },
   formatDetection: { telephone: false, email: false, address: false },
+  // Search Console and Bing Webmaster Tools ownership tokens (the content value only).
+  verification: {
+    ...(process.env.GOOGLE_SITE_VERIFICATION
+      ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+      : {}),
+    ...(process.env.BING_SITE_VERIFICATION
+      ? { other: { 'msvalidate.01': process.env.BING_SITE_VERIFICATION } }
+      : {}),
+  },
 };
 
 export const viewport: Viewport = {
