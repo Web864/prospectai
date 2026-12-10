@@ -20,8 +20,10 @@ export function createManifest(options: {
     name: options.local ? 'ProspectAI (Development)' : 'ProspectAI – Website Prospect Analyzer',
     short_name: 'ProspectAI',
     version: packageJson.version,
+    // Doubles as the Chrome Web Store summary (132 characters max). Keyword plan:
+    // docs/seo/CHROME_STORE_OPTIMIZATION.md. Keep it factual: no superlatives or competitor names.
     description:
-      'Analyze a prospect’s website in one click: scores, evidence-backed problems and the services you can pitch.',
+      'Audit any business website in one click: SEO, mobile, accessibility and conversion issues, an opportunity score and what to pitch.',
     minimum_chrome_version: '120',
     homepage_url: options.appUrl,
     action: {

@@ -29,11 +29,11 @@ analysis if adding a result screenshot to the listing.
 ## Store listing tab
 
 - **Name:** ProspectAI – Website Prospect Analyzer (from the manifest)
-- **Summary:** Analyze a prospect’s website in one click: scores, evidence-backed problems and the services you can
-  pitch. (from the manifest)
+- **Summary:** Audit any business website in one click: SEO, mobile, accessibility and conversion issues, an
+  opportunity score and what to pitch. (from the manifest, v0.1.2; see `docs/seo/CHROME_STORE_OPTIMIZATION.md`)
 - **Category:** Productivity → Tools
 - **Language:** English
-- **Description:**
+- **Description:** v0.1.2 replacement text is in `docs/seo/CHROME_STORE_OPTIMIZATION.md`. Previous text:
 
   > ProspectAI helps freelancers and agencies decide which businesses to pitch.
   >

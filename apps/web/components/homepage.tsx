@@ -196,7 +196,7 @@ export function Homepage() {
               Analyze the business site you already have open. Signed in, results are saved to your
               workspace.
             </p>
-            <Link className="ph-textlink" href="/features#chrome-extension">
+            <Link className="ph-textlink" href="/chrome-extension">
               About the extension <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </article>

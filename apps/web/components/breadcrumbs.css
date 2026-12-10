@@ -1,0 +1,57 @@
+/* Breadcrumb trail on public pages and articles. Type scale tokens only (docs/design-tokens.md). */
+.breadcrumbs-bar {
+  width: min(1160px, 100% - 32px);
+  margin: 0 auto;
+  padding: 14px 0 0;
+}
+
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--pa-font-size-xs);
+  font-weight: var(--pa-font-weight-medium);
+  line-height: 1.5;
+  color: var(--pa-color-muted);
+}
+
+.breadcrumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.breadcrumbs a {
+  color: var(--pa-color-muted);
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+.breadcrumbs a:hover,
+.breadcrumbs a:focus-visible {
+  color: var(--pa-color-primary);
+  text-decoration: underline;
+}
+
+.breadcrumbs [aria-current='page'] {
+  overflow: hidden;
+  max-width: 48ch;
+  color: var(--pa-color-text);
+  font-weight: var(--pa-font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.breadcrumbs svg {
+  flex: none;
+  opacity: 0.6;
+}
+
+.article-breadcrumbs {
+  margin-bottom: 18px;
+}
